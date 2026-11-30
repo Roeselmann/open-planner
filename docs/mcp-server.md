@@ -1,10 +1,12 @@
 # The MCP server
 
-`/mcp` speaks the Model Context Protocol over Streamable HTTP, authenticated with the same bearer tokens as the REST v1 API. An agent such as Claude, Cursor, or a self-built one can search a board, file tickets, comment, and ask what changed, reaching exactly as far as its token does and recorded under the person or service the token belongs to. This document records how the surface is shaped, the two permission layers a client meets, and what we learned the day a real agent connected.
+`/mcp` speaks the Model Context Protocol over Streamable HTTP, authenticated with the same bearer tokens as the REST v1 API — pasted in by hand, or obtained by the client itself through OAuth 2.1 sign-in. An agent such as Claude, Cursor, or a self-built one can search a board, file tickets, comment, and ask what changed, reaching exactly as far as its token does and recorded under the person or service the token belongs to. This document records how the surface is shaped, the two permission layers a client meets, and what we learned the day a real agent connected.
 
 ## Using it
 
-Mint a token under **Your profile → Integrations** (see [api.md](api.md) for scopes, board pinning, and the integration permission), then point the client at the endpoint:
+**With OAuth (Claude, ChatGPT, Cursor, …).** Add `https://<your instance>/mcp` as a custom connector and leave the client id and secret empty. The client discovers the rest, opens the instance in the browser, and after signing in the person decides on a consent screen what the app may do — the same choices as for a token: scopes, optionally one board, and the label it shows up under. An instance administrator can also connect the app as one of the agents. The connection then appears under **Your profile → Integrations** marked *OAuth*, where *Disconnect* ends it. See [OAuth](#oauth-sign-in-for-connectors) below.
+
+**With a token (scripts, local development, clients without OAuth).** Mint a token under **Your profile → Integrations** (see [api.md](api.md) for scopes, board pinning, and the integration permission), then point the client at the endpoint:
 
 ```json
 {
@@ -217,6 +219,25 @@ The **What an agent can do** panel under Profile → Integrations is generated b
 drift from the actual surface. If the panel and this document disagree with a connected
 client's view, the client is on an older build or a cached list.
 
+## OAuth: sign-in for connectors
+
+OAuth does not introduce a second kind of credential. What a client holds after signing in is an ordinary API token (`bgs_…`), a row in `api_tokens` that additionally names its client and carries a refresh secret. Scopes, board pinning, `via <label>` in the history, the audit log, revocation in the UI and "a disabled account takes its tokens down" all run through exactly the code a pasted token does. Pasted tokens keep working unchanged.
+
+What the server implements, following the MCP authorization spec:
+
+| Endpoint | Standard | Notes |
+|---|---|---|
+| `GET /.well-known/oauth-protected-resource[/mcp]` | RFC 9728 | Names this origin as the authorization server for `/mcp`. An unauthenticated call to `/mcp` answers 401 with `WWW-Authenticate: Bearer resource_metadata="…"`, which is where a client starts. |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414 | Also served as `/.well-known/openid-configuration` for clients that look there first. There is no OpenID Connect behind it. |
+| `POST /oauth/register` | RFC 7591 | Open dynamic client registration. Public clients (`none`) by default; `client_secret_post` / `client_secret_basic` get a secret. Redirect URIs: https, http on loopback only (any port, RFC 8252), or a private-use scheme for native apps. Clients nobody approved are swept after seven days. |
+| `GET /oauth/authorize` | RFC 6749 + PKCE | The consent page (`app/pages/oauth/authorize.vue`). PKCE with `S256` is mandatory. An unknown client or unregistered redirect URI is shown as an error and never redirected to; every other problem goes back to the client. The page shows the host it will send the person back to — the one thing a look-alike client cannot fake. |
+| `POST /oauth/token` | RFC 6749 | `authorization_code` and `refresh_token`. Codes live five minutes and work once; a second use revokes the token the first produced. Access tokens live one hour. Refresh rotates both secrets in place (one row per approval) and keeps the connection for 90 days after its last refresh. A refresh may narrow the scope, never widen it. |
+| `POST /oauth/revoke` | RFC 7009 | Either secret ends the whole connection. Always 200. |
+
+The `resource` parameter (RFC 8707) is accepted for `<origin>/mcp`, `<origin>/api/v1` and the origin itself; the token works on both surfaces. The issuer and every URL derive from `OPEN_PLANNER_PUBLIC_URL` when set, otherwise from the request with `X-Forwarded-Proto`/`-Host` — behind a TLS-terminating proxy the issuer has to be the public `https://` address, or clients refuse the metadata.
+
+Consent is the operation `oauth.approve` (audited, target `oauth_client`); it refuses a token-authenticated caller, and only an instance administrator may name an agent as the principal. Refused grants at the token endpoint are audited as `oauth.token` / `denied`.
+
 ## Code map
 
 | File | What lives there |
@@ -224,7 +245,10 @@ client's view, the client is on an older build or a cached list.
 | [server/mcp/tools.ts](../server/mcp/tools.ts) | `registerTools`: every tool, its Zod input, its annotations, and the `slim()` projection tickets are listed with. Each tool calls operations through `run()`. |
 | [server/routes/mcp.ts](../server/routes/mcp.ts) | The Streamable HTTP transport and the bearer authentication of `/mcp`. |
 | [server/api/mcp-info.get.ts](../server/api/mcp-info.get.ts) | The tool list for the profile panel, collected from the real registration. |
-| [server/middleware/auth.ts](../server/middleware/auth.ts) | Accepts bearer tokens on `/mcp*`; builds the `Actor` with channel `mcp`. |
+| [server/middleware/auth.ts](../server/middleware/auth.ts) | Accepts bearer tokens on `/mcp*`; builds the `Actor` with channel `mcp`; points a 401 at the OAuth metadata. |
+| [server/utils/oauth.ts](../server/utils/oauth.ts), [server/utils/oauth-http.ts](../server/utils/oauth-http.ts) | Clients, codes, PKCE, issuing, refreshing and revoking connections; metadata; CORS, rate limit and error shape of the public endpoints. |
+| `server/routes/.well-known/*`, `server/routes/oauth/*` | Discovery, registration, token and revocation endpoints. |
+| `server/api/oauth/authorize.{get,post}.ts`, `app/pages/oauth/authorize.vue` | The consent screen and its answer (`oauth.approve` in `server/operations/credentials.ts`). |
 | [server/utils/attachment-fetch.ts](../server/utils/attachment-fetch.ts) | The server-side download behind `add_attachment`. |
 | [server/utils/upload-slot.ts](../server/utils/upload-slot.ts), [server/api/uploads/[secret].post.ts](../server/api/uploads/[secret].post.ts) | The one-time upload addresses behind `create_upload_url`, and where they are spent. |
 | [server/utils/image-preview.ts](../server/utils/image-preview.ts) | The scaled JPEG `get_attachment` returns for an image. |
@@ -238,6 +262,7 @@ Every tool is a thin shape over one or more operations: `whoami` reads the actor
 
 - `tests/mcp.test.ts`: the tool cap, titles and descriptions, the exact read-only and open-world split, the naming rules, and each tool's behaviour against a stub server — for the structure tools also the write-scope refusal, the empty-board and full-lane refusals, the last administrator, the label merge, the order `move_tickets` leaves, and a viewer's `whats_new.structure` without refused attempts.
 - `tests/token.test.ts`, `tests/access.test.ts`: the scope ceiling the tools inherit.
+- `tests/oauth.test.ts`: registration and redirect-URI rules, the authorization request's two kinds of failure, PKCE, single-use codes, rotation, scope narrowing, expiry, revocation by client, UI and disabled account, and who may approve as whom.
 - `tests/upload-slot.test.ts`: upload addresses are single-use, expire, die with their token, keep their secret out of the database and the log, and act as the agent that asked.
 
 ## Configuration
@@ -245,4 +270,5 @@ Every tool is a thin shape over one or more operations: `whoami` reads the actor
 | Variable | Purpose |
 |---|---|
 | `WEBHOOK_ALLOW_PRIVATE` | Also governs which URLs `add_attachment` may download from. |
-| `API_RATE_LIMIT` | The per-credential budget shared with the REST surface. |
+| `API_RATE_LIMIT` | The per-credential budget shared with the REST surface; also the per-address budget of the public OAuth endpoints. |
+| `OPEN_PLANNER_PUBLIC_URL` | The public address (`https://planner.example.com`) OAuth issuer and endpoints are built from. Optional behind a proxy that sends `X-Forwarded-Proto`. |

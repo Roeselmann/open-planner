@@ -2,6 +2,7 @@ import { findUser } from '~~/server/utils/db'
 import { actorFor } from '~~/server/utils/actor'
 import { resolveToken } from '~~/server/utils/token'
 import { writeAudit } from '~~/server/utils/audit'
+import { publicOrigin } from '~~/server/utils/oauth'
 
 /** Endpoints that have to work before anyone is signed in. */
 const publicPaths = ['/api/auth/login', '/api/_auth/session']
@@ -56,6 +57,11 @@ export default defineEventHandler(async (event) => {
         channel: path.startsWith('/mcp') ? 'mcp' : 'api',
         ip: getRequestIP(event, { xForwardedFor: true }) ?? null
       })
+      // RFC 9728 §5.1: how an MCP client that has no token yet finds out where to get one.
+      // A pasted token never needs this; an OAuth-capable connector starts its sign-in from it.
+      const origin = publicOrigin(event)
+      const metadata = `${origin}/.well-known/oauth-protected-resource${path.startsWith('/mcp') ? '/mcp' : ''}`
+      setHeader(event, 'WWW-Authenticate', `Bearer resource_metadata="${metadata}"${presented ? ', error="invalid_token"' : ''}`)
       throw createError({ statusCode: 401, statusMessage: 'A valid API token is required.' })
     }
     event.context.account = actor.principal

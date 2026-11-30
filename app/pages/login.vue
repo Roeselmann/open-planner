@@ -2,7 +2,10 @@
 const appName = useAppName()
 import { ArrowRight, Bug, LockKeyhole } from '@lucide/vue'
 
+const route = useRoute()
 const form = reactive({ email: '', password: '' })
+/** Set when the person was sent here from somewhere, such as an app asking to connect. */
+const returnTo = computed(() => safeReturnPath(route.query.redirect))
 const loading = ref(false)
 const errorMessage = ref('')
 
@@ -14,7 +17,7 @@ async function login() {
     await useUserSession().fetch()
     // Whatever a previous session left in this tab is not this account's to see.
     clearBoards()
-    await navigateTo('/')
+    await navigateTo(returnTo.value ?? '/')
   } catch (error) {
     errorMessage.value = errorText(error)
   } finally {
@@ -38,7 +41,7 @@ async function login() {
         <div class="mb-7">
           <span class="mb-4 grid size-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"><LockKeyhole :size="19" /></span>
           <h2 class="text-2xl font-bold tracking-[-.04em]">Welcome back</h2>
-          <p class="muted mt-2 text-sm leading-relaxed">Sign in to prioritize tickets and import new TestFlight feedback.</p>
+          <p class="muted mt-2 text-sm leading-relaxed">{{ returnTo?.startsWith('/oauth/') ? 'Sign in to decide whether the app may connect to your boards.' : 'Sign in to prioritize tickets and import new TestFlight feedback.' }}</p>
         </div>
 
         <form class="space-y-4" @submit.prevent="login">

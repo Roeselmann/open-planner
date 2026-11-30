@@ -5,6 +5,7 @@ import { agentAccessModes, agentGrantRoles } from '../../shared/types/domain'
 import { agentIcons } from '../../shared/utils/agent-icons'
 import { createServiceIdentity, deleteUser, findAgent, findPrincipal, findWorkspace, listAgents, setAgentAccess, setPrincipalStatus, updateServiceIdentity } from '../utils/db'
 import { createApiToken, findApiToken, listApiTokens, revokeApiToken, tokenScopes } from '../utils/token'
+import { checkAuthorizationRequest, createAuthorizationCode, successRedirect } from '../utils/oauth'
 import { createdId, defineOperation } from './types'
 
 const id = z.string().trim().min(1).max(64)
@@ -202,5 +203,72 @@ export const tokenRevoke = defineOperation({
     // Revoking twice is not an error: the caller wanted it dead and it is.
     revokeApiToken(input.tokenId)
     return null
+  }
+})
+
+/* ── OAuth consent ──────────────────────────────────────────────────────── */
+
+/**
+ * The person on the consent screen said yes. What they approve is the same thing a pasted
+ * token carries — scopes as a ceiling, optionally one board, a label for the history — and
+ * the same rules apply: a token cannot approve anything, and only an instance administrator
+ * may connect an app as one of the agents.
+ *
+ * The authorization request is checked again here rather than trusted from the page, so the
+ * page cannot be talked into sending a code anywhere the client never registered.
+ */
+export const oauthApprove = defineOperation({
+  name: 'oauth.approve',
+  summary: 'Let an app connect through OAuth',
+  input: z.object({
+    request: z.object({
+      response_type: z.string().max(40).optional(),
+      client_id: z.string().max(64).optional(),
+      redirect_uri: z.string().max(2000).optional(),
+      code_challenge: z.string().max(200).optional(),
+      code_challenge_method: z.string().max(20).optional(),
+      scope: z.string().max(200).optional(),
+      state: z.string().max(2000).optional(),
+      resource: z.string().max(2000).optional()
+    }),
+    origin: z.string().url(),
+    principalId: id.optional(),
+    scopes: z.array(z.enum(tokenScopes)).min(1, 'Choose at least one scope.'),
+    boardId: id.nullable().optional(),
+    agentLabel: z.string().trim().max(80).nullable().optional()
+  }),
+  requires: { scope: 'authenticated' },
+  audit: {
+    targetType: 'oauth_client',
+    targetId: input => input.request.client_id ?? null,
+    changes: input => ({ scopes: input.scopes, boardId: input.boardId ?? null, agentLabel: input.agentLabel ?? null, principalId: input.principalId ?? null })
+  },
+  run: (ctx, input) => {
+    if (ctx.actor.tokenId) throw createError({ statusCode: 403, statusMessage: 'Apps cannot be approved with a token.' })
+
+    const principalId = input.principalId ?? ctx.account.id
+    requireTokenOwnership(ctx.account.id, isInstanceAdmin(ctx.account), principalId)
+    const principal = findPrincipal(principalId)
+    if (!principal) throw createError({ statusCode: 404, statusMessage: 'Account not found.' })
+    if (principal.status !== 'active') throw createError({ statusCode: 409, statusMessage: 'This account is not active.' })
+
+    const checked = checkAuthorizationRequest(input.request, input.origin)
+    if (!checked.ok) {
+      if (checked.redirectTo) return { redirectTo: checked.redirectTo }
+      throw createError({ statusCode: 400, statusMessage: checked.description })
+    }
+    const request = checked.request
+    const code = createAuthorizationCode({
+      clientId: request.client.id,
+      principalId,
+      createdBy: ctx.account.id,
+      redirectUri: request.redirectUri,
+      codeChallenge: request.codeChallenge,
+      scopes: input.scopes,
+      boardId: input.boardId ?? null,
+      agentLabel: input.agentLabel?.trim() || request.client.name,
+      resource: request.resource
+    })
+    return { redirectTo: successRedirect(request.redirectUri, code, request.state, input.origin) }
   }
 })

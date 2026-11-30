@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { registerTools } from '~~/server/mcp/tools'
 import { sessionActor } from '~~/server/utils/actor'
+import { publicOrigin } from '~~/server/utils/oauth'
 
 /**
  * What the MCP endpoint offers, for the connection panel in the UI.
@@ -23,7 +24,7 @@ export default defineEventHandler((event) => {
   registerTools(collector as unknown as McpServer, actor)
 
   return {
-    url: new URL('/mcp', getRequestURL(event).origin).toString(),
+    url: new URL('/mcp', publicOrigin(event)).toString(),
     transport: 'streamable-http',
     tools: tools.sort((a, b) => a.name.localeCompare(b.name))
   }

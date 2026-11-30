@@ -31,14 +31,14 @@ definePageMeta({
       <ApiTokenManager :boards="boards" />
     </section>
 
-    <!-- The same token serves both; the panel below only says where to point it. -->
+    <!-- One list for both: a pasted token and an app connected through OAuth are the same credential. -->
     <section class="surface rounded-2xl">
       <header class="border-b border-[var(--line)] px-5 py-4">
         <p class="muted text-[10px] font-bold uppercase tracking-[.14em]">Integrations</p>
         <h2 class="mt-0.5 flex items-center gap-2 text-lg font-bold"><Bot :size="18" aria-hidden="true" /> Connect an AI agent</h2>
         <p class="muted mt-1 text-sm">
           Point Claude, Cursor or anything else that speaks MCP at this instance, and it can read
-          and work the boards you can. Use one of the tokens above.
+          and work the boards you can. It signs in through OAuth, or uses one of the tokens above.
         </p>
       </header>
       <McpConnection />

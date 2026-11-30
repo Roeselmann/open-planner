@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Check, Copy } from '@lucide/vue'
+import { Check, Copy, KeyRound } from '@lucide/vue'
 
 interface McpInfo {
   url: string
@@ -55,12 +55,21 @@ async function copy(what: 'config' | 'url') {
           {{ copied === 'url' ? 'Copied' : 'Copy' }}
         </button>
       </div>
-      <p class="muted mt-1.5 text-xs">Model Context Protocol over Streamable HTTP. Authenticate with an API token above.</p>
+      <p class="muted mt-1.5 text-xs">Model Context Protocol over Streamable HTTP.</p>
+    </div>
+
+    <div class="rounded-xl bg-[var(--accent-soft)] px-3.5 py-3 text-sm">
+      <p class="flex items-center gap-1.5 font-semibold"><KeyRound :size="15" aria-hidden="true" /> With sign-in (OAuth)</p>
+      <p class="muted mt-1 text-xs leading-relaxed">
+        Claude, ChatGPT, Cursor and other clients that support OAuth need only the endpoint: add it as a
+        custom connector and leave the client id and secret empty. The app opens this instance, you sign in
+        and choose what it may do, and it appears in the list above, where you can disconnect it again.
+      </p>
     </div>
 
     <div>
       <div class="mb-2 flex items-center justify-between gap-2">
-        <span class="text-xs font-bold uppercase tracking-[.08em]">Client configuration</span>
+        <span class="text-xs font-bold uppercase tracking-[.08em]">With an API token</span>
         <button
           type="button"
           class="focus-ring flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition hover:bg-[var(--accent-soft)]"
@@ -71,7 +80,7 @@ async function copy(what: 'config' | 'url') {
         </button>
       </div>
       <pre class="surface-strong overflow-x-auto rounded-lg px-3 py-2.5 font-mono text-xs leading-relaxed">{{ config }}</pre>
-      <p class="muted mt-1.5 text-xs">Replace the placeholder with a token you minted above, then restart the client.</p>
+      <p class="muted mt-1.5 text-xs">For clients without OAuth, scripts and local development: replace the placeholder with a token you minted above, then restart the client.</p>
     </div>
 
     <div>

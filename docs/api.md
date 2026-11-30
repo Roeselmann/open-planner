@@ -16,6 +16,8 @@ A token is a **ceiling on what you can already do, never a grant**. A `write` to
 
 Give a token an **agent label** such as "Claude Desktop" or "n8n prod", and it appears in every ticket's history as *via that label*, beside the person who answers for it.
 
+An app can also obtain a token by itself through **OAuth 2.1** sign-in: the person approves it on a consent screen with the same choices (scopes, board, label), and the app receives a short-lived token of this same kind that it renews with a refresh token. Such connections are listed beside the pasted tokens, marked *OAuth*, and *Disconnect* revokes them. Details in [mcp-server.md](mcp-server.md#oauth-sign-in-for-connectors).
+
 ### Who may integrate with a board
 
 Being on a board and being allowed to drive it from other software are two different things. Every membership carries an **Integration** permission, set per person under **Board settings → Users**, and without it that account's tokens are refused on that board while the browser keeps working. Somebody who holds it on no board is not shown the **Integrations** tab in their profile at all.

@@ -83,22 +83,42 @@ export interface ApiTokenRecord {
   expiresAt: string | null
   lastUsedAt: string | null
   revokedAt: string | null
+  /**
+   * Set when an app obtained this token by OAuth rather than somebody pasting it in: the
+   * client that holds it, under the name it registered with. Such a token renews itself, so
+   * it has no end date of its own — it lasts until revoked or left unused too long.
+   */
+  oauthClient: { id: string; name: string } | null
 }
 
+/**
+ * A connection whose refresh secret has lapsed can never be used again, so it is left out
+ * rather than listed as if it still worked. A pasted token is listed until it is revoked.
+ */
+const listedTokens = `
+  SELECT t.*, c.name AS oauth_client_name FROM api_tokens t
+  LEFT JOIN oauth_clients c ON c.id = t.oauth_client_id
+  WHERE (t.oauth_client_id IS NULL OR t.refresh_expires_at > ?)`
+
 export function listApiTokens(principalId?: string): ApiTokenRecord[] {
+  const now = new Date().toISOString()
   const rows = principalId
-    ? getDb().prepare('SELECT * FROM api_tokens WHERE principal_id = ? ORDER BY created_at DESC').all(principalId)
-    : getDb().prepare('SELECT * FROM api_tokens ORDER BY created_at DESC').all()
+    ? getDb().prepare(`${listedTokens} AND t.principal_id = ? ORDER BY t.created_at DESC`).all(now, principalId)
+    : getDb().prepare(`${listedTokens} ORDER BY t.created_at DESC`).all(now)
   return (rows as TokenRow[]).map(toRecord)
 }
 
 export function findApiToken(id: string): ApiTokenRecord | null {
-  const row = getDb().prepare('SELECT * FROM api_tokens WHERE id = ?').get(id) as TokenRow | undefined
+  const row = getDb().prepare(`
+    SELECT t.*, c.name AS oauth_client_name FROM api_tokens t
+    LEFT JOIN oauth_clients c ON c.id = t.oauth_client_id WHERE t.id = ?
+  `).get(id) as TokenRow | undefined
   return row ? toRecord(row) : null
 }
 
+/** Also drops the refresh secret, so an OAuth client cannot renew its way back in. */
 export function revokeApiToken(id: string): boolean {
-  return getDb().prepare('UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL')
+  return getDb().prepare('UPDATE api_tokens SET revoked_at = ?, refresh_hash = NULL WHERE id = ? AND revoked_at IS NULL')
     .run(new Date().toISOString(), id).changes > 0
 }
 
@@ -150,6 +170,8 @@ export function resolveTokenById(id: string, channel: ActorChannel): Actor | nul
 
 function actorForTokenRow(row: TokenRow, channel: ActorChannel): Actor | null {
   if (row.revoked_at || tokenExpired(row.expires_at)) return null
+  // An OAuth access secret is short-lived; the client renews it with its refresh secret.
+  if (row.oauth_client_id && (!row.access_expires_at || tokenExpired(row.access_expires_at))) return null
 
   const principal = findPrincipal(row.principal_id)
   if (!principal || principal.status !== 'active' || principal.anonymizedAt) return null
@@ -176,14 +198,17 @@ export function requireServicePrincipal(principalId: string): UserRecord {
   return principal
 }
 
-type TokenRow = {
+export type TokenRow = {
   id: string; principal_id: string; name: string; agent_label: string | null
   token_hash: string; scopes: string; board_id: string | null
   created_at: string; created_by: string | null
   expires_at: string | null; last_used_at: string | null; revoked_at: string | null
+  oauth_client_id?: string | null; access_expires_at?: string | null
+  refresh_hash?: string | null; refresh_expires_at?: string | null
+  oauth_client_name?: string | null
 }
 
-function parseScopes(value: string): TokenScope[] {
+export function parseScopes(value: string): TokenScope[] {
   try {
     const parsed = JSON.parse(value)
     if (!Array.isArray(parsed)) return []
@@ -205,6 +230,7 @@ function toRecord(row: TokenRow): ApiTokenRecord {
     createdBy: row.created_by,
     expiresAt: row.expires_at,
     lastUsedAt: row.last_used_at,
-    revokedAt: row.revoked_at
+    revokedAt: row.revoked_at,
+    oauthClient: row.oauth_client_id ? { id: row.oauth_client_id, name: row.oauth_client_name ?? 'OAuth client' } : null
   }
 }

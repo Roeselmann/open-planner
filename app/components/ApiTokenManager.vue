@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Check, Copy, Plus, TriangleAlert } from '@lucide/vue'
+import { Bot, Check, Copy, KeyRound, Plus, TriangleAlert } from '@lucide/vue'
 import type { BoardSummary } from '~~/shared/types/domain'
 
 interface ApiToken {
@@ -13,6 +13,8 @@ interface ApiToken {
   expiresAt: string | null
   lastUsedAt: string | null
   revokedAt: string | null
+  /** Set for a token an app obtained by OAuth sign-in rather than one pasted into it. */
+  oauthClient: { id: string; name: string } | null
 }
 
 const props = withDefaults(defineProps<{
@@ -113,7 +115,7 @@ async function copySecret() {
 async function revoke(token: ApiToken) {
   try {
     await $fetch(`/api/tokens/${token.id}`, { method: 'DELETE' })
-    notify('success', `“${token.name}” stopped working.`)
+    notify('success', token.oauthClient ? `${token.name} was disconnected.` : `“${token.name}” stopped working.`)
     await load()
     emit('changed')
   } catch (error) {
@@ -215,6 +217,9 @@ const live = computed(() => tokens.value.filter(token => !token.revokedAt))
       <ul v-if="live.length" class="space-y-2">
         <li v-for="token in live" :key="token.id" class="surface-strong flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2.5 text-sm">
           <span class="font-semibold">{{ token.name }}</span>
+          <span v-if="token.oauthClient" class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold" title="Connected by signing in through OAuth. It renews itself until disconnected.">
+            <KeyRound :size="12" aria-hidden="true" /> OAuth
+          </span>
           <span v-if="token.agentLabel" class="muted inline-flex items-center gap-1 text-xs">
             <Bot :size="13" aria-hidden="true" /> {{ token.agentLabel }}
           </span>
@@ -224,11 +229,11 @@ const live = computed(() => tokens.value.filter(token => !token.revokedAt))
             {{ token.lastUsedAt ? `last used ${when(token.lastUsedAt)}` : 'never used' }}
           </span>
           <button type="button" class="focus-ring rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10" @click="revoke(token)">
-            Revoke
+            {{ token.oauthClient ? 'Disconnect' : 'Revoke' }}
           </button>
         </li>
       </ul>
-      <p v-else class="muted text-sm">No tokens yet. One is needed for the API, and for connecting an agent.</p>
+      <p v-else class="muted text-sm">No tokens or connected apps yet. A token is needed for the API; an agent that supports OAuth signs in by itself and shows up here.</p>
     </div>
   </div>
 </template>

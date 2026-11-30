@@ -7,13 +7,14 @@ export function useAuth() {
     return role === 'owner' || role === 'admin'
   })
 
-  async function logout() {
+  /** `returnTo` brings the next person to sign in back to the same page, e.g. a consent screen. */
+  async function logout(returnTo?: string) {
     await $fetch('/api/auth/logout', { method: 'POST' })
     await session.fetch()
     // Signing out leaves nothing of this account behind for whoever signs in next.
     clearBoards()
     clearWorkspaces()
-    await navigateTo('/login')
+    await navigateTo({ path: '/login', query: returnTo ? { redirect: returnTo } : {} })
   }
 
   return { user: session.user, instanceAdmin, logout }

@@ -344,6 +344,8 @@ export function getDb() {
   // Before `personIndexes` below, which puts `idx_users_kind` back after the table rebuild.
   ensureServiceIdentities(database)
   ensureApiTokens(database)
+  // After `ensureApiTokens`: an OAuth connection is an API token that a client keeps fresh.
+  ensureOAuth(database)
   ensureIdempotencyKeys(database)
   ensureWebhooks(database)
   ensureBoardMemberAutomation(database)
@@ -1829,6 +1831,52 @@ export function ensureApiTokens(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_api_tokens_principal ON api_tokens(principal_id, revoked_at);
   `)
   return !existed
+}
+
+/**
+ * OAuth 2.1, for agent connectors that sign people in rather than take a pasted token.
+ *
+ * A client registers itself (`oauth_clients`), a person approves it and gets a one-time code
+ * (`oauth_codes`), and the client trades the code for an ordinary API token. That token is a
+ * row in `api_tokens` like any other — same scopes, same ceiling, same revocation — that also
+ * remembers which client holds it and carries a refresh secret. Refreshing rotates both
+ * secrets in place, so one approval stays one row however long the client keeps using it.
+ */
+export function ensureOAuth(db: Database.Database) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS oauth_clients (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      redirect_uris TEXT NOT NULL,
+      auth_method TEXT NOT NULL DEFAULT 'none',
+      secret_hash TEXT,
+      client_uri TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS oauth_codes (
+      code_hash TEXT PRIMARY KEY,
+      client_id TEXT NOT NULL REFERENCES oauth_clients(id) ON DELETE CASCADE,
+      principal_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_by TEXT NOT NULL,
+      redirect_uri TEXT NOT NULL,
+      code_challenge TEXT NOT NULL,
+      scopes TEXT NOT NULL,
+      board_id TEXT REFERENCES boards(id) ON DELETE CASCADE,
+      agent_label TEXT,
+      resource TEXT,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      token_id TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_oauth_codes_expires ON oauth_codes(expires_at);
+  `)
+  const columns = tableColumns(db, 'api_tokens')
+  if (!columns.has('oauth_client_id')) db.exec('ALTER TABLE api_tokens ADD COLUMN oauth_client_id TEXT REFERENCES oauth_clients(id) ON DELETE CASCADE')
+  if (!columns.has('access_expires_at')) db.exec('ALTER TABLE api_tokens ADD COLUMN access_expires_at TEXT')
+  if (!columns.has('refresh_hash')) db.exec('ALTER TABLE api_tokens ADD COLUMN refresh_hash TEXT')
+  if (!columns.has('refresh_expires_at')) db.exec('ALTER TABLE api_tokens ADD COLUMN refresh_expires_at TEXT')
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_api_tokens_refresh ON api_tokens(refresh_hash) WHERE refresh_hash IS NOT NULL')
 }
 
 /**
@@ -5206,12 +5254,13 @@ export function listAgents(): AgentAccount[] {
   const rows = db.prepare(`
     SELECT u.id, u.first_name AS name, u.description, u.status, u.created_at AS createdAt, u.icon,
            (SELECT COUNT(*) FROM api_tokens t WHERE t.principal_id = u.id AND t.revoked_at IS NULL
-              AND (t.expires_at IS NULL OR t.expires_at > ?)) AS activeTokens,
+              AND (t.expires_at IS NULL OR t.expires_at > ?)
+              AND (t.oauth_client_id IS NULL OR t.refresh_expires_at > ?)) AS activeTokens,
            (SELECT MAX(t.last_used_at) FROM api_tokens t WHERE t.principal_id = u.id) AS lastUsedAt
     FROM users u
     WHERE u.kind = 'service'
     ORDER BY u.first_name COLLATE NOCASE, u.created_at
-  `).all(new Date().toISOString()) as Omit<AgentAccount, 'boards'>[]
+  `).all(new Date().toISOString(), new Date().toISOString()) as Omit<AgentAccount, 'boards'>[]
   const memberships = db.prepare(`
     SELECT m.user_id AS userId, b.id AS boardId, b.name AS boardName, m.role
     FROM board_members m
