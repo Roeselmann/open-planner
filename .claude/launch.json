@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "bugster",
+      "name": "open-planner",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",
@@ -12,7 +12,7 @@
       "autoPort": true
     },
     {
-      "name": "bugster-scratch",
+      "name": "open-planner-scratch",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",
@@ -28,7 +28,7 @@
         "APP_ADMIN_LAST_NAME": "Hopper",
         "APP_PASSWORD_HASH": "scrypt$afe6546f7ed6d091ddf85ae5c2c39853$c1f77ed9bcbae0c14c3901cd4510a795457b94e0dbeb89507ee6313f82194730b2fd6bd94833ac98ef09597268b5aebeef96b7f54a3affa539ad1aafc8dd200b",
         "NUXT_BUILD_DIR": ".nuxt-scratch",
-        "NUXT_SESSION_NAME": "bugster-scratch-session"
+        "NUXT_SESSION_NAME": "open-planner-scratch-session"
       }
     }
   ]

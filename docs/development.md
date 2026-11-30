@@ -38,7 +38,7 @@ The copy is an independent data set from that point on and is never written back
 
 ### The scratch instance
 
-`.claude/launch.json` defines two dev servers: `bugster` on port 3000 against the configured `.env`, and `bugster-scratch` on port 3100 against a throwaway database under `data/tmp/` with a seeded owner (`owner@example.com`). Use the scratch one for end-to-end checks that should not touch real data.
+`.claude/launch.json` defines two dev servers: `open-planner` on port 3000 against the configured `.env`, and `open-planner-scratch` on port 3100 against a throwaway database under `data/tmp/` with a seeded owner (`owner@example.com`). Use the scratch one for end-to-end checks that should not touch real data.
 
 ## Quality assurance
 
