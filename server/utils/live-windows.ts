@@ -25,7 +25,7 @@ export function runLiveSweep(today?: string): LiveSignal[] {
         }
       })
     } catch (error) {
-      console.warn(`[open-bugster] could not announce ${signal.kind} for ${signal.ticketId}:`, (error as Error).message)
+      console.warn(`[open-planner] could not announce ${signal.kind} for ${signal.ticketId}:`, (error as Error).message)
     }
   }
   return signals
@@ -54,7 +54,7 @@ export function runRoundSweep(today?: string): RoundSignal[] {
         data: { ticket, round: { date: signal.date, outcome: signal.outcome, next: signal.next } }
       })
     } catch (error) {
-      console.warn(`[open-bugster] could not announce ${signal.kind} for ${signal.ticketId}:`, (error as Error).message)
+      console.warn(`[open-planner] could not announce ${signal.kind} for ${signal.ticketId}:`, (error as Error).message)
     }
   }
   return signals

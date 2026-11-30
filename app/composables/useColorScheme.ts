@@ -1,6 +1,6 @@
 /**
  * The colour scheme, picked by each person for themselves: `cool` (the Showcase palette, the
- * default) or `warm` (the original Open-Bugster one). Stored in this browser; app.vue applies
+ * default) or `warm` (the original Open Planner one). Stored in this browser; app.vue applies
  * it before the first paint.
  */
 export type ColorScheme = 'cool' | 'warm'
@@ -10,7 +10,7 @@ export const COLOR_SCHEMES: { value: ColorScheme, label: string }[] = [
   { value: 'warm', label: 'Warm beige' },
 ]
 
-const STORAGE_KEY = 'open-bugster-scheme'
+const STORAGE_KEY = 'open-planner-scheme'
 
 export function useColorScheme() {
   const scheme = useState<ColorScheme>('color-scheme', () => 'cool')

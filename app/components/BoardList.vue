@@ -32,7 +32,7 @@ const sections = computed(() => props.lanes
   .map(lane => ({ lane, tickets: ticketsFor(lane.id) }))
   .filter(({ lane, tickets }) => !lane.isImport || tickets.length > 0))
 
-const storageKey = computed(() => `open-bugster-list-collapsed:${props.boardId}`)
+const storageKey = computed(() => `open-planner-list-collapsed:${props.boardId}`)
 const collapsed = ref(new Set<string>())
 function loadCollapsed() {
   try {

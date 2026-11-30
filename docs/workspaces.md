@@ -42,7 +42,7 @@ A board can be **moved** to another workspace and **duplicated**, into the same 
 | [server/utils/db.ts](../server/utils/db.ts) | `ensureWorkspaces`, `ensureWorkspaceDescription` (migrations); `listWorkspaces`, `findWorkspace`, `createWorkspace`, `updateWorkspace`, `deleteWorkspace`, `countWorkspaces`, `defaultWorkspaceId`, `workspaceRoleFor`, `workspaceMembers`, `workspaceReachableThroughBoards`, `moveBoardToWorkspace`, `duplicateBoard`, `reorderWorkspaceBoards`. Tables `workspaces`, `workspace_members`; `boards.workspace_id`. |
 | [shared/types/domain.ts](../shared/types/domain.ts), [shared/schemas/domain.ts](../shared/schemas/domain.ts) | `Workspace`, `WorkspaceSummary`, `WorkspaceMember`, `WorkspaceRole` and their Zod twins. |
 | [shared/utils/constants.ts](../shared/utils/constants.ts) | `DEFAULT_WORKSPACE_NAME`, the name that keeps the switcher hidden. |
-| `app/composables/useWorkspaces.ts` | Workspace list state, `useCurrentWorkspace`, `useLastWorkspaceId` (cookie `open-bugster-workspace`). |
+| `app/composables/useWorkspaces.ts` | Workspace list state, `useCurrentWorkspace`, `useLastWorkspaceId` (cookie `open-planner-workspace`). |
 | `app/components/WorkspaceSwitcher.vue` | The header switcher; renders nothing for a single untouched workspace. |
 | `app/pages/admin/workspaces.vue` | The instance-level overview: every workspace, and where new ones are created. |
 | `app/pages/w/[workspace]/settings.vue` | One workspace's settings page with its stacked sections. |

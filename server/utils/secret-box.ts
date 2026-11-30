@@ -1,9 +1,12 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto'
+import { secretKeyFromEnvironment } from './runtime-secrets'
 
 const VERSION = 'v1'
 const IV_LENGTH = 12
 const TAG_LENGTH = 16
 const KEY_LENGTH = 32
+// Keeps the product's old name on purpose: it is part of the key derivation, and changing it
+// would make every key stored under the session-password fallback unreadable.
 const FALLBACK_SALT = 'open-bugster-secret-box'
 
 export class SecretBoxError extends Error {}
@@ -15,7 +18,7 @@ function decodeConfiguredKey(value: string): Buffer {
   const trimmed = value.trim()
   const buffer = /^[0-9a-fA-F]{64}$/.test(trimmed) ? Buffer.from(trimmed, 'hex') : Buffer.from(trimmed, 'base64')
   if (buffer.length !== KEY_LENGTH) {
-    throw new SecretBoxError('BUGSTER_SECRET_KEY must decode to 32 bytes (base64 or hex).')
+    throw new SecretBoxError('OPEN_PLANNER_SECRET_KEY must decode to 32 bytes (base64 or hex).')
   }
   return buffer
 }
@@ -25,18 +28,18 @@ function decodeConfiguredKey(value: string): Buffer {
 // a value the operator might rotate — hence the warning.
 function resolveKey(): Buffer {
   if (cachedKey) return cachedKey
-  const configured = process.env.BUGSTER_SECRET_KEY?.trim()
+  const configured = secretKeyFromEnvironment()
   if (configured) {
     cachedKey = decodeConfiguredKey(configured)
     return cachedKey
   }
   const sessionPassword = process.env.NUXT_SESSION_PASSWORD?.trim()
   if (!sessionPassword) {
-    throw new SecretBoxError('Set BUGSTER_SECRET_KEY (or NUXT_SESSION_PASSWORD) before storing App Store Connect keys.')
+    throw new SecretBoxError('Set OPEN_PLANNER_SECRET_KEY (or NUXT_SESSION_PASSWORD) before storing App Store Connect keys.')
   }
   if (!warnedAboutFallback) {
     warnedAboutFallback = true
-    console.warn('[open-bugster] BUGSTER_SECRET_KEY is not set. Stored App Store Connect keys are derived from NUXT_SESSION_PASSWORD and become unreadable if it changes.')
+    console.warn('[open-planner] OPEN_PLANNER_SECRET_KEY is not set. Stored App Store Connect keys are derived from NUXT_SESSION_PASSWORD and become unreadable if it changes.')
   }
   cachedKey = scryptSync(sessionPassword, FALLBACK_SALT, KEY_LENGTH)
   return cachedKey
@@ -74,6 +77,6 @@ export function decryptSecret(value: string): string {
   try {
     return Buffer.concat([decipher.update(payload.subarray(0, payload.length - TAG_LENGTH)), decipher.final()]).toString('utf8')
   } catch {
-    throw new SecretBoxError('The stored secret could not be decrypted. Has BUGSTER_SECRET_KEY changed?')
+    throw new SecretBoxError('The stored secret could not be decrypted. Has OPEN_PLANNER_SECRET_KEY changed?')
   }
 }

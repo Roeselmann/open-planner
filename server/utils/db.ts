@@ -323,7 +323,7 @@ export function getDb() {
   ensureTicketAuthor(database, configuredAdminAuthor())
   const seededOwner = ensureUsers(database, configuredOwnerSeed())
   if (seededOwner && !process.env.APP_PASSWORD_HASH?.trim() && process.env.APP_ADMIN_PASSWORD?.trim()) {
-    console.info('[open-bugster] Owner account seeded from APP_ADMIN_PASSWORD. The variable is never read again — you can remove it now.')
+    console.info('[open-planner] Owner account seeded from APP_ADMIN_PASSWORD. The variable is never read again — you can remove it now.')
   }
   warnWhenNobodyCanSignIn(database)
   ensureTicketAssignee(database)
@@ -412,7 +412,7 @@ function configuredOwnerPasswordHash(): string {
   const password = process.env.APP_ADMIN_PASSWORD?.trim() || ''
   if (!password) return ''
   if (password.length < 12) {
-    console.warn('[open-bugster] APP_ADMIN_PASSWORD has fewer than 12 characters and was ignored. Choose a longer password and restart.')
+    console.warn('[open-planner] APP_ADMIN_PASSWORD has fewer than 12 characters and was ignored. Choose a longer password and restart.')
     return ''
   }
   return hashStoredPassword(password)
@@ -451,8 +451,8 @@ function countAccountRows(db: Database.Database): number {
  */
 function warnWhenNobodyCanSignIn(db: Database.Database) {
   if (countAccountRows(db) > 0) return
-  console.warn('[open-bugster] No account exists yet, so nobody can sign in: neither APP_ADMIN_PASSWORD nor APP_PASSWORD_HASH is set.')
-  console.warn('[open-bugster] Set APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD (12+ characters) in .env or the environment, then restart.')
+  console.warn('[open-planner] No account exists yet, so nobody can sign in: neither APP_ADMIN_PASSWORD nor APP_PASSWORD_HASH is set.')
+  console.warn('[open-planner] Set APP_ADMIN_EMAIL and APP_ADMIN_PASSWORD (12+ characters) in .env or the environment, then restart.')
 }
 
 /**

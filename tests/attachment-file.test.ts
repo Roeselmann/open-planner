@@ -23,7 +23,7 @@ describe('resolving an attachment to a file on disk', () => {
 
     // A file the attachments directory has no business handing out.
     outside = join(directory, 'secrets.env')
-    await writeFile(outside, 'BUGSTER_SECRET_KEY=nope')
+    await writeFile(outside, 'OPEN_PLANNER_SECRET_KEY=nope')
 
     process.env.ATTACHMENTS_PATH = root
     ;({ resolveAttachmentFile } = await import('../server/utils/attachment-file'))

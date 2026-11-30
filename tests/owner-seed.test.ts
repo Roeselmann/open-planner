@@ -27,7 +27,7 @@ function ownerRow(db: Database.Database) {
 
 describe('owner seeding from the environment', () => {
   beforeEach(() => {
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     process.env.APP_ADMIN_EMAIL = 'ada@example.com'
     delete process.env.APP_PASSWORD_HASH
     delete process.env.APP_ADMIN_PASSWORD

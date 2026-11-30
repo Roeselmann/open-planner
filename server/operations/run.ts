@@ -105,7 +105,7 @@ function record<I, O>(operation: Operation<I, O>, actor: Actor, input: I, result
     targetId = shape.targetId?.(input, result) ?? null
     if (outcome === 'ok') changes = selectChanges(shape, input, result)
   } catch (error) {
-    console.warn(`[open-bugster] audit spec for ${operation.name} threw:`, (error as Error).message)
+    console.warn(`[open-planner] audit spec for ${operation.name} threw:`, (error as Error).message)
   }
 
   writeAudit({
@@ -158,6 +158,6 @@ function announce<I, O>(operation: Operation<I, O>, actor: Actor, boardId: strin
       data: result
     })
   } catch (error) {
-    console.warn(`[open-bugster] could not dispatch ${event}:`, (error as Error).message)
+    console.warn(`[open-planner] could not dispatch ${event}:`, (error as Error).message)
   }
 }

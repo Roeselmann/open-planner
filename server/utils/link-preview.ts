@@ -53,7 +53,7 @@ async function fetchScreened(rawUrl: string, accept: string, maxBytes: number): 
         redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS),
         // Some sites answer an anonymous client with a bot wall rather than their page.
-        headers: { accept, 'user-agent': 'Mozilla/5.0 (compatible; OpenBugster link preview)' }
+        headers: { accept, 'user-agent': 'Mozilla/5.0 (compatible; OpenPlanner link preview)' }
       })
     } catch {
       return null

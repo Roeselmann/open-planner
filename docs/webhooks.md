@@ -29,7 +29,9 @@ Each delivery is a JSON body with the event name, a timestamp, the board, and a 
 
 ### Verifying a delivery
 
-Each delivery carries `X-Bugster-Signature: t=<unix>,v1=<hmac-sha256>`, computed over `<timestamp>.<body>` with the webhook's secret. A receiver recomputes the HMAC, compares in constant time, and rejects timestamps older than five minutes, which rules out replays.
+Each delivery carries `X-Open-Planner-Signature: t=<unix>,v1=<hmac-sha256>`, computed over `<timestamp>.<body>` with the webhook's secret. A receiver recomputes the HMAC, compares in constant time, and rejects timestamps older than five minutes, which rules out replays.
+
+The same three values also go out as `X-Bugster-Event`, `X-Bugster-Delivery` and `X-Bugster-Signature`, the header names from before the rename to Open Planner, so receivers set up back then keep working unchanged. New receivers should read the `X-Open-Planner-*` names.
 
 ### Private destinations
 

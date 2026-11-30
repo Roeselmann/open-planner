@@ -17,15 +17,15 @@ export default defineNitroPlugin(() => {
   const sweep = () => {
     try {
       const signals = runLiveSweep()
-      if (signals.length) console.info(`[open-bugster] live windows: ${signals.length} new signal(s).`)
+      if (signals.length) console.info(`[open-planner] live windows: ${signals.length} new signal(s).`)
     } catch (error) {
-      console.warn('[open-bugster] live window sweep failed:', (error as Error).message)
+      console.warn('[open-planner] live window sweep failed:', (error as Error).message)
     }
     try {
       const rounds = runRoundSweep()
-      if (rounds.length) console.info(`[open-bugster] recurring tickets: ${rounds.length} round(s) closed.`)
+      if (rounds.length) console.info(`[open-planner] recurring tickets: ${rounds.length} round(s) closed.`)
     } catch (error) {
-      console.warn('[open-bugster] round sweep failed:', (error as Error).message)
+      console.warn('[open-planner] round sweep failed:', (error as Error).message)
     }
   }
   sweep()

@@ -14,9 +14,9 @@ scripts/restore.sh backups/<archive>.tar.gz   # put one back
 
 Everything that matters lives in the named volume `bugster-data`, mounted at `/data`: the SQLite file with its write-ahead log, the attachments directory beside it, and `secrets.json` with the machine secrets generated on the first start. The image holds no state at all, so `docker compose up --build -d` replaces the container and leaves the volume untouched. Restarts, rebuilds, `docker compose down`, and a reboot of the host are all harmless.
 
-Alongside it may sit `.env` on the host, read at runtime and deliberately kept out of the image. If it carries `BUGSTER_SECRET_KEY`, that value overrides the generated one, and a database restored without the matching `.env` opens fine but every stored `.p8` stays unreadable. That is why `scripts/backup.sh` puts the volume and `.env` in the same archive; with generated secrets the volume alone is already self-contained.
+Alongside it may sit `.env` on the host, read at runtime and deliberately kept out of the image. If it carries `OPEN_PLANNER_SECRET_KEY`, that value overrides the generated one, and a database restored without the matching `.env` opens fine but every stored `.p8` stays unreadable. That is why `scripts/backup.sh` puts the volume and `.env` in the same archive; with generated secrets the volume alone is already self-contained.
 
-Only three things actually destroy data, and all three have to be done on purpose: `docker compose down -v` or `docker volume rm`, losing the `.env` that holds a self-managed `BUGSTER_SECRET_KEY`, and restoring over a volume without a current archive.
+Only three things actually destroy data, and all three have to be done on purpose: `docker compose down -v` or `docker volume rm`, losing the `.env` that holds a self-managed `OPEN_PLANNER_SECRET_KEY`, and restoring over a volume without a current archive.
 
 ### Why the backup is not optional
 

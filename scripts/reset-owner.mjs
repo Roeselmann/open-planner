@@ -52,7 +52,7 @@ let db
 try {
   db = new Database(path, { fileMustExist: true })
 } catch {
-  console.error(`No database at ${path}. Set DATABASE_PATH, or start Open-Bugster once to create it.`)
+  console.error(`No database at ${path}. Set DATABASE_PATH, or start Open Planner once to create it.`)
   process.exit(1)
 }
 db.pragma('foreign_keys = ON')

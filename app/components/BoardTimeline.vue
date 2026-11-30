@@ -38,7 +38,7 @@ watch(() => [props.boardId, props.refreshKey], load, { immediate: true })
 
 // Done work stays on by default: the timeline is the whole plan. Off, it shows what is ahead.
 // The choice is remembered per board in this browser.
-const showDoneKey = computed(() => `open-bugster-timeline-show-done:${props.boardId}`)
+const showDoneKey = computed(() => `open-planner-timeline-show-done:${props.boardId}`)
 const showDone = ref(true)
 function loadShowDone() {
   try {

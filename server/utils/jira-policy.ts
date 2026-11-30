@@ -37,7 +37,7 @@ export function formatJqlDate(date: Date): string {
 }
 
 /** Jira's default priority scheme onto the board's four levels; anything custom lands in the middle. */
-export function jiraPriorityToBugster(name: string | null | undefined): TicketPriority {
+export function jiraPriorityToTicket(name: string | null | undefined): TicketPriority {
   switch ((name || '').trim().toLowerCase()) {
     case 'highest':
     case 'blocker':

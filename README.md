@@ -2,9 +2,9 @@
 <img src="docs/images/screenshot-board.png">
 </p>
 
-# Open-Bugster
+# Open Planner
 
-Open-Bugster is a self-hosted planning and production board for teams and the AI agents that work with them. It runs anything from a bug list to a campaign spread over several boards: Kanban boards for the daily work, tickets that nest into plans across boards, dates with dependencies and live windows on a timeline. Everything a person can do in the browser, software can do too, through a REST API, an MCP endpoint, and signed webhooks.
+Open Planner is a self-hosted planning and production board for teams and the AI agents that work with them. It runs anything from a bug list to a campaign spread over several boards: Kanban boards for the daily work, tickets that nest into plans across boards, dates with dependencies and live windows on a timeline. Everything a person can do in the browser, software can do too, through a REST API, an MCP endpoint, and signed webhooks.
 
 It began as the shortest path from TestFlight feedback to a ticket, and the App Store Connect and Jira imports still ship with it. It has since grown from a bug board into a tool for producing assets and digital campaigns, with agents as first-class colleagues.
 
@@ -70,7 +70,7 @@ It began as the shortest path from TestFlight feedback to a ticket, and the App 
 - **Import Jira issues**  
   A JQL query and an API token per board pull issues onto it once (title, description, comments, priority, reporter, attachments), and from then on the ticket is worked here. Nothing is written back to Jira.
 
-## The idea behind Open-Bugster
+## The idea behind Open Planner
 
 **From a bug to a campaign, on one model.** A bug report, an email, a banner, and the campaign that bundles them are all tickets. What sets them apart is their type, their place in a tree of subtickets, and their schedule. That keeps the model small: there is no separate project, epic, or job object to learn, and a plan is simply a ticket you can open.
 
@@ -84,13 +84,13 @@ It began as the shortest path from TestFlight feedback to a ticket, and the App 
 
 ## Setup
 
-Open-Bugster is one container and one data volume. You need Docker on the machine that will host it; an App Store Connect API key is only needed for the TestFlight import.
+Open Planner is one container and one data volume. You need Docker on the machine that will host it; an App Store Connect API key is only needed for the TestFlight import.
 
 1. **Get the code.**
 
    ```bash
-   git clone https://github.com/Roeselmann/open-bugster.git
-   cd open-bugster
+   git clone https://github.com/Roeselmann/open-planner.git
+   cd open-planner
    ```
 
 2. **Start it, saying who the first account is.** The email becomes your sign-in name and the owner of the instance; the password needs at least 12 characters.

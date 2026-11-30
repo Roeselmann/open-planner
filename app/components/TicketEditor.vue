@@ -286,7 +286,7 @@ type PinnableTab = 'comments' | 'files'
 const isPinnable = (tab: EditorTab): tab is PinnableTab => tab === 'comments' || tab === 'files'
 const activeTab = ref<EditorTab>('details')
 const pinned = reactive<Record<PinnableTab, boolean>>({ comments: false, files: false })
-const pinnedKey = (ticketId: string) => `open-bugster-ticket-pinned:${ticketId}`
+const pinnedKey = (ticketId: string) => `open-planner-ticket-pinned:${ticketId}`
 function restorePinned(ticketId: string | undefined) {
   pinned.comments = pinned.files = false
   if (!ticketId) return
@@ -396,7 +396,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
  * other columns keep their width — as long as the window has the room, which caps the drag.
  * The width is one for every ticket, kept in this browser.
  */
-const FILES_WIDTH_KEY = 'open-bugster-ticket-files-width'
+const FILES_WIDTH_KEY = 'open-planner-ticket-files-width'
 const FILES_MIN_WIDTH = 240
 // The drawer with one pane, and with the comments pinned beside it (two equal columns).
 const DRAWER_WIDTH = 672

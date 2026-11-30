@@ -66,7 +66,7 @@ Next to the board search sits the same control as a filter. Picking several labe
 | [server/utils/validation.ts](../server/utils/validation.ts) | `boardCreateSchema`, `boardUpdateSchema`, `laneSchema`, `categoryUpdateSchema`, and the label length rule. |
 | [shared/types/domain.ts](../shared/types/domain.ts) | `Board`, `BoardSummary`, `Lane`, `LaneSummary`, `Category`, `CategorySummary`, `CategoryColor`, `LabelSummary`, `BoardMember`, `BoardRole`. |
 | [shared/utils/constants.ts](../shared/utils/constants.ts) | `CATEGORY_COLOR_LABELS`, `CATEGORY_TONE_CLASSES` (hand-written CSS classes, because Tailwind cannot scan class names that only exist as strings). |
-| `app/composables/useBoards.ts` | Board list state, `useCurrentBoard`, `useLastBoardId` (cookie `open-bugster-board`), `useCanAutomate`. |
+| `app/composables/useBoards.ts` | Board list state, `useCurrentBoard`, `useLastBoardId` (cookie `open-planner-board`), `useCanAutomate`. |
 | `app/components/BoardSwitcher.vue`, `AppHeader.vue` | The header dropdown and the settings icon. |
 | `app/components/BoardLaneSettings.vue`, `BoardCategorySettings.vue`, `BoardMemberSettings.vue` | The settings panels. |
 | `app/pages/b/[board]/settings.vue` and `settings/board.vue`, `users.vue` | The settings shell and the two sections this document covers. |

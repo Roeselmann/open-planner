@@ -54,7 +54,7 @@ describe('outgoing webhooks', () => {
     const directory = await mkdtemp(join(tmpdir(), 'open-bugster-webhook-'))
     process.env.DATABASE_PATH = join(directory, 'open-bugster.sqlite')
     process.env.ATTACHMENTS_PATH = join(directory, 'attachments')
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     process.env.APP_PASSWORD_HASH = 'scrypt$abc$def'
     process.env.APP_ADMIN_EMAIL = 'owner@example.com'
     process.env.APP_ADMIN_FIRST_NAME = 'Grace'
@@ -165,9 +165,13 @@ describe('outgoing webhooks', () => {
       expect(await waitFor(() => received.length === 1)).toBe(true)
 
       const delivery = received[0]!
+      expect(delivery.headers['x-open-planner-event']).toBe('ticket.created')
+      expect(delivery.headers['x-open-planner-delivery']).toBeTruthy()
+      expect(hooks.verifySignature(secret, delivery.body, delivery.headers['x-open-planner-signature']!)).toBe(true)
+      // The names from before the rename still go out, with the same values.
       expect(delivery.headers['x-bugster-event']).toBe('ticket.created')
-      expect(delivery.headers['x-bugster-delivery']).toBeTruthy()
-      expect(hooks.verifySignature(secret, delivery.body, delivery.headers['x-bugster-signature']!)).toBe(true)
+      expect(delivery.headers['x-bugster-delivery']).toBe(delivery.headers['x-open-planner-delivery'])
+      expect(delivery.headers['x-bugster-signature']).toBe(delivery.headers['x-open-planner-signature'])
 
       const payload = JSON.parse(delivery.body)
       expect(payload).toMatchObject({
@@ -310,7 +314,7 @@ describe('outgoing webhooks', () => {
       // Other webhooks on this board point at the same receiver, so a delivery is recognised
       // by the secret that signed it rather than by counting what arrived.
       const mine = () => received.filter(delivery =>
-        hooks.verifySignature(created.secret, delivery.body, delivery.headers['x-bugster-signature']!))
+        hooks.verifySignature(created.secret, delivery.body, delivery.headers['x-open-planner-signature']!))
 
       await ops.run(ops.ticketCreate, actorOf(), { boardId, laneId, title: 'Before the edit' })
       expect(await waitFor(() => mine().length === 1)).toBe(true)
@@ -329,7 +333,7 @@ describe('outgoing webhooks', () => {
       received.length = 0
       await ops.run(ops.commentAdd, actorOf(), { ticketId: ticket.id, body: 'Now this one fires.' })
       expect(await waitFor(() => mine().length === 1)).toBe(true)
-      expect(mine()[0]!.headers['x-bugster-event']).toBe('comment.added')
+      expect(mine()[0]!.headers['x-open-planner-event']).toBe('comment.added')
 
       // The log kept what the webhook did before the edit.
       const { deliveries } = await ops.run(ops.webhookDeliveries, actorOf(), { webhookId: created.webhook.id }) as {
@@ -367,8 +371,8 @@ describe('outgoing webhooks', () => {
       expect(await waitFor(() => received.length === 1)).toBe(true)
 
       const delivery = received[0]!
-      expect(delivery.headers['x-bugster-event']).toBe('ticket.went_live')
-      expect(hooks.verifySignature(clockSecret, delivery.body, delivery.headers['x-bugster-signature']!)).toBe(true)
+      expect(delivery.headers['x-open-planner-event']).toBe('ticket.went_live')
+      expect(hooks.verifySignature(clockSecret, delivery.body, delivery.headers['x-open-planner-signature']!)).toBe(true)
       expect(JSON.parse(delivery.body)).toMatchObject({
         event: 'ticket.went_live',
         boardId: board.id,

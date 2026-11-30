@@ -1,6 +1,6 @@
 # Development
 
-Running Open-Bugster locally, the test suite, the scratch instance, and the checklist a new feature has to satisfy before it fits the codebase.
+Running Open Planner locally, the test suite, the scratch instance, and the checklist a new feature has to satisfy before it fits the codebase.
 
 ## Running locally
 

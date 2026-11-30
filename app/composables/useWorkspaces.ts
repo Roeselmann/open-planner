@@ -1,6 +1,8 @@
 import type { WorkspaceSummary } from '~~/shared/types/domain'
 
-const WORKSPACE_COOKIE = 'open-bugster-workspace'
+const WORKSPACE_COOKIE = 'open-planner-workspace'
+/** The name from before the rename to Open Planner, read once so nobody loses their place. */
+const LEGACY_WORKSPACE_COOKIE = 'open-bugster-workspace'
 const WORKSPACE_STATE = 'workspaces'
 const WORKSPACE_STATE_OWNER = 'workspaces-loaded-for'
 
@@ -40,7 +42,7 @@ export function useLastWorkspaceId() {
   return useCookie<string | null>(WORKSPACE_COOKIE, {
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 365,
-    default: () => null,
+    default: () => useCookie<string | null>(LEGACY_WORKSPACE_COOKIE).value ?? null,
   })
 }
 

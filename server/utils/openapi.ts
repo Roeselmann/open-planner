@@ -27,10 +27,10 @@ export function buildOpenApiDocument(origin: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Open-Bugster API',
+      title: 'Open Planner API',
       version: '1.0.0',
       description: [
-        'The public API for a self-hosted Open-Bugster instance.',
+        'The public API for a self-hosted Open Planner instance.',
         '',
         'Authenticate with a personal or service token: `Authorization: Bearer bgs_…`.',
         'A token is a ceiling on what its principal can already do, never a grant — a token',
@@ -44,7 +44,7 @@ export function buildOpenApiDocument(origin: string) {
     security: [{ bearerAuth: [] }],
     components: {
       securitySchemes: {
-        bearerAuth: { type: 'http', scheme: 'bearer', description: 'An Open-Bugster API token.' }
+        bearerAuth: { type: 'http', scheme: 'bearer', description: 'An Open Planner API token.' }
       },
       schemas: { ...registry, Problem: problemSchema }
     },

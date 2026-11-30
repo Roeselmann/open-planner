@@ -12,12 +12,21 @@ describe('runtime secrets', () => {
     directory = await mkdtemp(join(tmpdir(), 'open-bugster-secrets-'))
     process.env.DATABASE_PATH = join(directory, 'open-bugster.sqlite')
     delete process.env.NUXT_SESSION_PASSWORD
+    delete process.env.OPEN_PLANNER_SECRET_KEY
+    delete process.env.BUGSTER_SECRET_KEY
+  })
+
+  it('takes the key from BUGSTER_SECRET_KEY, its name before the rename', () => {
+    process.env.NUXT_SESSION_PASSWORD = 'session-from-env'
+    process.env.BUGSTER_SECRET_KEY = 'legacy-key'
+    const secrets = ensureRuntimeSecrets()
+    expect(secrets).toMatchObject({ secretKey: 'legacy-key', generated: [] })
     delete process.env.BUGSTER_SECRET_KEY
   })
 
   it('generates both secrets on a bare first start and reads them back afterwards', () => {
     const first = ensureRuntimeSecrets()
-    expect(first.generated).toEqual(['NUXT_SESSION_PASSWORD', 'BUGSTER_SECRET_KEY'])
+    expect(first.generated).toEqual(['NUXT_SESSION_PASSWORD', 'OPEN_PLANNER_SECRET_KEY'])
     expect(Buffer.from(first.sessionPassword, 'base64')).toHaveLength(32)
     expect(Buffer.from(first.secretKey!, 'base64')).toHaveLength(32)
     expect(first.filePath).toBe(join(directory, 'secrets.json'))
@@ -30,7 +39,7 @@ describe('runtime secrets', () => {
 
   it('prefers environment values and never copies them into the file', () => {
     process.env.NUXT_SESSION_PASSWORD = 'session-from-env'
-    process.env.BUGSTER_SECRET_KEY = 'key-from-env'
+    process.env.OPEN_PLANNER_SECRET_KEY = 'key-from-env'
     const secrets = ensureRuntimeSecrets()
     expect(secrets).toMatchObject({ sessionPassword: 'session-from-env', secretKey: 'key-from-env', generated: [] })
     expect(existsSync(secretsFilePath())).toBe(false)
@@ -49,7 +58,7 @@ describe('runtime secrets', () => {
     await writeFile(secretsFilePath(), JSON.stringify({ sessionPassword: 'kept-session' }))
     const secrets = ensureRuntimeSecrets()
     expect(secrets.sessionPassword).toBe('kept-session')
-    expect(secrets.generated).toEqual(['BUGSTER_SECRET_KEY'])
+    expect(secrets.generated).toEqual(['OPEN_PLANNER_SECRET_KEY'])
     const stored = JSON.parse(await readFile(secretsFilePath(), 'utf8'))
     expect(stored).toEqual({ sessionPassword: 'kept-session', secretKey: secrets.secretKey })
   })

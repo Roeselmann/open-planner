@@ -1,6 +1,6 @@
 # Users and access
 
-Open-Bugster is built for a small team sharing one instance. An account is its email address: that address is the sign-in name, and it is what every ticket, comment, and imported TestFlight report is matched against. Roles exist on two levels, instance and board, and are deliberately few.
+Open Planner is built for a small team sharing one instance. An account is its email address: that address is the sign-in name, and it is what every ticket, comment, and imported TestFlight report is matched against. Roles exist on two levels, instance and board, and are deliberately few.
 
 ## Using it
 
@@ -26,11 +26,11 @@ Instance administrators always reach every board, so nobody can lock themselves 
 
 ### Adding someone
 
-Open-Bugster sends no mail, so an invitation is a link you pass on yourself. Under **Users** in the account menu, enter the person's email and name; the app creates the account and shows a one-time link, valid for seven days, beneath their row. They open it, choose a password, and are signed in.
+Open Planner sends no mail, so an invitation is a link you pass on yourself. Under **Users** in the account menu, enter the person's email and name; the app creates the account and shows a one-time link, valid for seven days, beneath their row. They open it, choose a password, and are signed in.
 
 Each row reports what its link is doing: *expires in 5 days*, *expired*, or *no invitation link*. Only the hash of a link is stored, so it is shown exactly once. **Hide** closes the panel without revoking anything. **New link** issues a fresh one and invalidates the previous. **Revoke** stops the current link and leaves the account in place.
 
-The account exists from the moment you create it, so it can already be added to boards and assigned tickets. Inviting an address that Open-Bugster already knows, because a tester used it or an old ticket names it, claims that same person rather than opening a second one.
+The account exists from the moment you create it, so it can already be added to boards and assigned tickets. Inviting an address that Open Planner already knows, because a tester used it or an old ticket names it, claims that same person rather than opening a second one.
 
 ### A forgotten password
 
@@ -56,7 +56,7 @@ The account exists from the moment you create it, so it can already be added to 
 
 ### Your profile
 
-Name, email address, and password live under **Your profile** in the account menu. Changing your address moves everything you have filed, written, or been assigned along with you, and the old address becomes free again. If the new address is one Open-Bugster already knew, that history is folded into your account. An address another account holds is refused. Changing your password signs out every other device.
+Name, email address, and password live under **Your profile** in the account menu. Changing your address moves everything you have filed, written, or been assigned along with you, and the old address becomes free again. If the new address is one Open Planner already knew, that history is folded into your account. An address another account holds is refused. Changing your password signs out every other device.
 
 **Portrait.** A photo of yourself replaces your initials wherever you appear: cards, comments, member lists, the header. After picking a file, a circle as large as the photo's shorter side sits on it; you drag it left and right on a landscape photo, or up and down on a portrait one (arrow keys work too). **OK** sends the photo and that position; the server cuts the square out and the rounding is CSS. A click on the portrait, or the pencil beside it, reopens the photo with the circle where it was left, so the cut can be moved later without uploading again.
 
@@ -68,9 +68,9 @@ Anonymizing exists because of Article 17 of the [GDPR](https://eur-lex.europa.eu
 
 The regulation does not ask for that. Personal data is what identifies someone (Article 4(1)), here the name and the email address; the tickets are not. Recital 26 puts data that can no longer be tied back to a person outside the scope entirely, with identifiability judged by "all the means reasonably likely to be used" to get back to the person.
 
-So Open-Bugster separates the two. **Anonymize** clears the email, the name, the password hash and the portrait from the account row, drops the person from every board, and invalidates every session. The row itself stays, and everything written by it keeps pointing at it. Because the history stores people by reference rather than by address, an entry that read *Jane Doe moved this to Review* becomes *Deleted user moved this to Review* without a single row being rewritten. And because the app keeps no way back, what remains is anonymous in the sense Recital 26 means, not merely pseudonymous under Article 4(5). That also settles retention under Article 5(1)(e): anonymous data can stay for as long as the board is useful.
+So Open Planner separates the two. **Anonymize** clears the email, the name, the password hash and the portrait from the account row, drops the person from every board, and invalidates every session. The row itself stays, and everything written by it keeps pointing at it. Because the history stores people by reference rather than by address, an entry that read *Jane Doe moved this to Review* becomes *Deleted user moved this to Review* without a single row being rewritten. And because the app keeps no way back, what remains is anonymous in the sense Recital 26 means, not merely pseudonymous under Article 4(5). That also settles retention under Article 5(1)(e): anonymous data can stay for as long as the board is useful.
 
-**What it does not cover.** Anonymizing touches accounts, not the text on the board. A name or address typed into a title, description, or comment, or carried in an imported report or an attachment, has to be edited by hand. Open-Bugster is self-hosted, which makes whoever runs the instance the controller under Article 4(7): the legal basis, the retention policy, and answering a request within the month Article 12(3) allows are theirs. This is not legal advice.
+**What it does not cover.** Anonymizing touches accounts, not the text on the board. A name or address typed into a title, description, or comment, or carried in an imported report or an attachment, has to be edited by hand. Open Planner is self-hosted, which makes whoever runs the instance the controller under Article 4(7): the legal basis, the retention policy, and answering a request within the month Article 12(3) allows are theirs. This is not legal advice.
 
 ## How it works
 

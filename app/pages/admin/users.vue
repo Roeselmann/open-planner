@@ -315,7 +315,7 @@ async function copyLink() {
                 {{ account.status === 'invited' ? 'Invitation link' : 'Password link' }}
               </p>
               <p class="muted mt-0.5 text-xs">
-                Valid for seven days and usable once—Open-Bugster sends no mail, so pass it on yourself.
+                Valid for seven days and usable once—Open Planner sends no mail, so pass it on yourself.
                 Hiding this does not revoke the link, and it cannot be shown again.
                 <template v-if="account.status !== 'invited'">Using it replaces the old password and signs out every open session.</template>
               </p>

@@ -68,7 +68,7 @@ export function writeAudit(input: AuditInput): void {
       input.ip ?? null
     )
   } catch (error) {
-    console.warn('[open-bugster] could not write an audit entry:', (error as Error).message)
+    console.warn('[open-planner] could not write an audit entry:', (error as Error).message)
   }
 }
 

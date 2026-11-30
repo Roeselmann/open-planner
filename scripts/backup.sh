@@ -3,7 +3,7 @@
 # A consistent snapshot of everything that cannot be rebuilt from the repository: the
 # SQLite file with its WAL, the attachments directory, the generated secrets.json in the
 # volume, and — when it exists — the `.env`. The secret key matters more than it looks:
-# without the original BUGSTER_SECRET_KEY (in `.env` or secrets.json) the stored App
+# without the original OPEN_PLANNER_SECRET_KEY (in `.env` or secrets.json) the stored App
 # Store Connect keys stay encrypted even when the database is restored.
 #
 #   scripts/backup.sh [label]

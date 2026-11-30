@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  describeIssue, formatJqlDate, isJiraSiteUrl, issueUrl, jiraPriorityToBugster, normalizeSiteUrl, titleFromIssue, tokenLabel
+  describeIssue, formatJqlDate, isJiraSiteUrl, issueUrl, jiraPriorityToTicket, normalizeSiteUrl, titleFromIssue, tokenLabel
 } from '../server/utils/jira-policy'
 
 describe('Jira import policy', () => {
@@ -26,14 +26,14 @@ describe('Jira import policy', () => {
   })
 
   it('maps Jira’s priorities onto the board’s four', () => {
-    expect(jiraPriorityToBugster('Highest')).toBe('urgent')
-    expect(jiraPriorityToBugster('Blocker')).toBe('urgent')
-    expect(jiraPriorityToBugster('High')).toBe('high')
-    expect(jiraPriorityToBugster('Medium')).toBe('medium')
-    expect(jiraPriorityToBugster('Low')).toBe('low')
-    expect(jiraPriorityToBugster('Lowest')).toBe('low')
-    expect(jiraPriorityToBugster('Someday')).toBe('medium')
-    expect(jiraPriorityToBugster(null)).toBe('medium')
+    expect(jiraPriorityToTicket('Highest')).toBe('urgent')
+    expect(jiraPriorityToTicket('Blocker')).toBe('urgent')
+    expect(jiraPriorityToTicket('High')).toBe('high')
+    expect(jiraPriorityToTicket('Medium')).toBe('medium')
+    expect(jiraPriorityToTicket('Low')).toBe('low')
+    expect(jiraPriorityToTicket('Lowest')).toBe('low')
+    expect(jiraPriorityToTicket('Someday')).toBe('medium')
+    expect(jiraPriorityToTicket(null)).toBe('medium')
   })
 
   it('titles, links and labels an issue', () => {

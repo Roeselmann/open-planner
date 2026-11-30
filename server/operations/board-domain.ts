@@ -144,7 +144,7 @@ export const boardDuplicate = defineOperation({
         await mkdir(dirname(join(root, copy.to)), { recursive: true })
         await copyFile(join(root, copy.from), join(root, copy.to))
       } catch (error) {
-        console.warn(`[open-bugster] could not copy attachment ${copy.from}:`, (error as Error).message)
+        console.warn(`[open-planner] could not copy attachment ${copy.from}:`, (error as Error).message)
       }
     }
     return { board: result.board }

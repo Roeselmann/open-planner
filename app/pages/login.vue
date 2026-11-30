@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const appName = useAppName()
 import { ArrowRight, Bug, LockKeyhole } from '@lucide/vue'
 
 const form = reactive({ email: '', password: '' })
@@ -30,7 +31,7 @@ async function login() {
     <section class="relative w-full max-w-[430px]">
       <div class="mb-8 flex items-center gap-3">
         <span class="grid size-11 place-items-center rounded-2xl bg-[var(--primary)] text-[var(--primary-ink)]"><Bug :size="22" /></span>
-        <div><h1 class="text-xl font-bold tracking-[-.03em]">Open-Bugster</h1><p class="muted text-xs">Your TestFlight triage board</p></div>
+        <div><h1 class="text-xl font-bold tracking-[-.03em]">{{ appName }}</h1><p class="muted text-xs">Your planning board</p></div>
       </div>
 
       <div class="surface-strong rounded-[28px] p-6 shadow-2xl shadow-black/5 sm:p-8">

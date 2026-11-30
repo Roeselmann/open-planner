@@ -15,7 +15,7 @@ describe('live windows', () => {
   beforeAll(async () => {
     const directory = await mkdtemp(join(tmpdir(), 'open-bugster-live-'))
     process.env.DATABASE_PATH = join(directory, 'open-bugster.sqlite')
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     db = await import('../server/utils/db')
   })
 

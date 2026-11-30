@@ -20,10 +20,10 @@ export default defineEventHandler(async (event) => {
   const actor = sessionActor(event)
 
   const server = new McpServer(
-    { name: 'open-bugster', version: '1.0.0' },
+    { name: 'open-planner', version: '1.0.0' },
     {
       instructions: [
-        'Open-Bugster is a Kanban board. Boards hold lanes, lanes hold tickets, and a ticket has',
+        'Open Planner is a Kanban board. Boards hold lanes, lanes hold tickets, and a ticket has',
         'a priority, an assignee, labels, a category, a to-do list and a comment thread.',
         '',
         'A to-do can be a subticket: a ticket of its own, on the same board or another board of the',

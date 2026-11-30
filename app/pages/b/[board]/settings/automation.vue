@@ -190,7 +190,7 @@ function status(hook: WebhookRecord) {
             <TriangleAlert :size="16" aria-hidden="true" /> Copy this signing secret now — it is not shown again.
           </p>
           <p class="muted mt-1 text-sm">
-            The receiver needs it to check the <code class="font-mono text-xs">X-Bugster-Signature</code> header.
+            The receiver needs it to check the <code class="font-mono text-xs">X-Open-Planner-Signature</code> header.
           </p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <code class="surface-strong min-w-0 flex-1 overflow-x-auto rounded-lg px-3 py-2 font-mono text-xs">{{ minted.secret }}</code>
@@ -209,7 +209,7 @@ function status(hook: WebhookRecord) {
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="block">
               <span class="mb-2 block text-xs font-bold uppercase tracking-[.08em]">Where to send it</span>
-              <input v-model="form.url" required type="url" placeholder="https://n8n.example.com/webhook/bugster" class="focus-ring surface-strong h-11 w-full rounded-xl px-3 text-sm outline-none">
+              <input v-model="form.url" required type="url" placeholder="https://n8n.example.com/webhook/open-planner" class="focus-ring surface-strong h-11 w-full rounded-xl px-3 text-sm outline-none">
             </label>
             <label class="block">
               <span class="mb-2 block text-xs font-bold uppercase tracking-[.08em]">What it is</span>

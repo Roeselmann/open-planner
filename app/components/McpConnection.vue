@@ -22,7 +22,7 @@ watchEffect(() => { info.value = data.value ?? null })
  */
 const config = computed(() => JSON.stringify({
   mcpServers: {
-    'open-bugster': {
+    'open-planner': {
       url: info.value?.url ?? '',
       headers: { Authorization: 'Bearer bgs_your_token_here' },
     },

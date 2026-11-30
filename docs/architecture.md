@@ -1,6 +1,6 @@
 # Architecture
 
-Open-Bugster is a Nuxt 4 application with an embedded SQLite database. There is no separate backend, no queue, no realtime channel: one Node process serves the browser UI, the REST API, the MCP endpoint, and the webhook dispatcher, all on top of one operation registry. This document describes that shared core. The feature documents build on the vocabulary defined here.
+Open Planner is a Nuxt 4 application with an embedded SQLite database. There is no separate backend, no queue, no realtime channel: one Node process serves the browser UI, the REST API, the MCP endpoint, and the webhook dispatcher, all on top of one operation registry. This document describes that shared core. The feature documents build on the vocabulary defined here.
 
 ## The shape of it
 

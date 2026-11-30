@@ -119,10 +119,11 @@ const segments = (text: string) =>
 
 const headers = [
   { name: 'Content-Type', value: 'application/json', note: 'Always. The body is UTF-8 JSON.' },
-  { name: 'User-Agent', value: 'Open-Bugster-Webhook/1', note: 'Useful for a receiver that serves more than one sender.' },
-  { name: 'X-Bugster-Event', value: 'ticket.updated', note: 'The same value as `event` in the body — enough to route on without parsing.' },
-  { name: 'X-Bugster-Delivery', value: 'a UUID', note: 'New per attempt. A retry carries a different one, so deduplicate on the body, not on this.' },
-  { name: 'X-Bugster-Signature', value: 't=<unix>,v1=<hex>', note: 'HMAC-SHA256 over `<t>.<raw body>` with the signing secret.' },
+  { name: 'User-Agent', value: 'Open-Planner-Webhook/1', note: 'Useful for a receiver that serves more than one sender.' },
+  { name: 'X-Open-Planner-Event', value: 'ticket.updated', note: 'The same value as `event` in the body — enough to route on without parsing.' },
+  { name: 'X-Open-Planner-Delivery', value: 'a UUID', note: 'New per attempt. A retry carries a different one, so deduplicate on the body, not on this.' },
+  { name: 'X-Open-Planner-Signature', value: 't=<unix>,v1=<hex>', note: 'HMAC-SHA256 over `<t>.<raw body>` with the signing secret.' },
+  { name: 'X-Bugster-*', value: 'the same three values', note: 'The header names from before the rename to Open Planner, still sent so older receivers keep working. New receivers read `X-Open-Planner-*`.' },
 ]
 
 const verifySnippet = `import { createHmac, timingSafeEqual } from 'node:crypto'
@@ -263,7 +264,7 @@ function verify(rawBody, header, secret) {
       <!-- ── proving the delivery came from here ─────────────────────────── -->
       <div v-else-if="tab === 'signature'" class="mt-5 space-y-4">
         <p class="text-sm leading-relaxed">
-          Every attempt carries <code class="font-mono text-xs">X-Bugster-Signature</code> as
+          Every attempt carries <code class="font-mono text-xs">X-Open-Planner-Signature</code> as
           <code class="font-mono text-xs">t=&lt;unix seconds&gt;,v1=&lt;hex&gt;</code>, where the hex is
           HMAC-SHA256 of <code class="font-mono text-xs">&lt;t&gt;.&lt;raw body&gt;</code> keyed with the signing
           secret shown once when the webhook was created. The timestamp is signed along with the body, so a captured

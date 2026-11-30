@@ -20,11 +20,14 @@ export default defineNuxtConfig({
         secure: process.env.NUXT_SESSION_COOKIE_SECURE === 'true'
       }
     },
-    public: {}
+    public: {
+      // The name this instance shows top left, on the sign-in page and in the browser tab.
+      // NUXT_PUBLIC_APP_NAME sets it at runtime, so a restart is enough to change it.
+      appName: 'Open Planner'
+    }
   },
   app: {
     head: {
-      title: 'Open-Bugster',
       meta: [
         { name: 'description', content: 'A self-hosted planning and production board for teams and their AI agents.' },
         { name: 'theme-color', content: '#0b0d10' }

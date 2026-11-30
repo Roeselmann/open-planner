@@ -4,7 +4,7 @@ import { decryptSecret, encryptSecret, resetSecretKeyCache, SecretBoxError } fro
 
 describe('secret box', () => {
   beforeEach(() => {
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     resetSecretKeyCache()
   })
 
@@ -29,20 +29,34 @@ describe('secret box', () => {
 
   it('rejects a secret sealed with a different key', () => {
     const sealed = encryptSecret('secret')
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     resetSecretKeyCache()
     expect(() => decryptSecret(sealed)).toThrow(SecretBoxError)
   })
 
   it('falls back to the session password when no dedicated key is set', () => {
-    delete process.env.BUGSTER_SECRET_KEY
+    delete process.env.OPEN_PLANNER_SECRET_KEY
     process.env.NUXT_SESSION_PASSWORD = 'a-long-session-password-for-testing'
     resetSecretKeyCache()
     expect(decryptSecret(encryptSecret('secret'))).toBe('secret')
   })
 
+  it('still reads the key under its name from before the rename', () => {
+    const key = randomBytes(32).toString('base64')
+    const sealed = encryptSecret('secret')
+    delete process.env.OPEN_PLANNER_SECRET_KEY
+    process.env.BUGSTER_SECRET_KEY = key
+    resetSecretKeyCache()
+    expect(() => decryptSecret(sealed)).toThrow(SecretBoxError)
+    const legacySealed = encryptSecret('secret')
+    process.env.OPEN_PLANNER_SECRET_KEY = key
+    delete process.env.BUGSTER_SECRET_KEY
+    resetSecretKeyCache()
+    expect(decryptSecret(legacySealed)).toBe('secret')
+  })
+
   it('rejects a malformed key length', () => {
-    process.env.BUGSTER_SECRET_KEY = 'too-short'
+    process.env.OPEN_PLANNER_SECRET_KEY = 'too-short'
     resetSecretKeyCache()
     expect(() => encryptSecret('secret')).toThrow(SecretBoxError)
   })

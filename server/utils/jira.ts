@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { JiraConnection, SyncRun } from '../../shared/types/domain'
 import { MAX_ATTACHMENT_COUNT, MAX_ATTACHMENT_SIZE, extensionForMime, hasAllowedExtension, safeUploadFilename } from './attachment-policy'
 import { addAttachment, createSyncRun, finishSyncRun, hasExternalTicket, insertImportedTicket } from './db'
-import { describeIssue, issueUrl, jiraPriorityToBugster, normalizeSiteUrl, titleFromIssue, type JiraCommentInput } from './jira-policy'
+import { describeIssue, issueUrl, jiraPriorityToTicket, normalizeSiteUrl, titleFromIssue, type JiraCommentInput } from './jira-policy'
 import { acquireSyncLock } from './sync-lock'
 
 /**
@@ -60,7 +60,7 @@ function jiraError(status: number, detail: string | null) {
   if (status === 401) return 'Jira rejected the credentials. Check the email and the API token — tokens expire after at most a year.'
   if (status === 403) return 'The Jira account does not have permission to read these issues.'
   if (status === 404) return 'The Jira site or resource was not found. Check the site address.'
-  if (status === 410) return 'Jira has retired this API endpoint. Update Open-Bugster.'
+  if (status === 410) return 'Jira has retired this API endpoint. Update Open Planner.'
   if (status === 429) return 'The Jira rate limit has been reached. Try syncing again later.'
   return status >= 500 ? 'Jira is temporarily unavailable.' : 'Jira rejected the request.'
 }
@@ -246,7 +246,7 @@ export async function syncJira(config: {
             externalId: issue.id,
             title: titleFromIssue(issue.key, text(fields.summary)),
             description: describeIssue(fields.description, commentsOf(fields)),
-            priority: jiraPriorityToBugster(named(fields.priority)),
+            priority: jiraPriorityToTicket(named(fields.priority)),
             reporterEmail: text(reporter.emailAddress),
             reporterName: text(reporter.displayName),
             autoAuthor: config.autoAuthor,

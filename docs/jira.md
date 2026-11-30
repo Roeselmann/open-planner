@@ -1,6 +1,6 @@
 # Jira import
 
-A board can pull issues from a Jira Cloud site. The board's administrator stores an Atlassian API token and a JQL query; a sync imports the issues the query matches that are not on the board yet, with title, description, comments, priority, reporter, and attachments. From then on the ticket lives in Open-Bugster: it is a one-way import, nothing is written back to Jira, and later changes in Jira do not reach the ticket. The Jira connection is configured per board, next to TestFlight, and a board without one is simply a board.
+A board can pull issues from a Jira Cloud site. The board's administrator stores an Atlassian API token and a JQL query; a sync imports the issues the query matches that are not on the board yet, with title, description, comments, priority, reporter, and attachments. From then on the ticket lives in Open Planner: it is a one-way import, nothing is written back to Jira, and later changes in Jira do not reach the ticket. The Jira connection is configured per board, next to TestFlight, and a board without one is simply a board.
 
 ## Using it
 
@@ -47,14 +47,14 @@ The query is sent to Jira exactly as written: nothing is appended, no time windo
 - **Attribution** works as for TestFlight, with one caveat: Jira Cloud withholds most email addresses. When the reporter's address is present, they get a contact row and become the author if they already have an account and the board asks for it; otherwise the reporter is recorded by name only.
 - **Attachments** are downloaded from Jira's `attachment/content` endpoint, which answers with a redirect to a signed media URL; `fetch` follows it and drops the credentials on the way. Size and type are checked before and after the download. Images are stored as screenshots, everything else as files.
 - **A sync is a `sync_runs` row** with `provider = 'jira'` and an in-process lock per board and provider, so a Jira sync and a TestFlight sync can run side by side but not two of the same. A run ends as `success`, `partial` (some issues or attachments failed), or `failed`.
-- **Credentials** live in `board_integrations`, one row per board and provider: the site, email, and JQL as JSON, the token sealed with AES-256-GCM under `BUGSTER_SECRET_KEY`, exactly as the TestFlight `.p8` is.
+- **Credentials** live in `board_integrations`, one row per board and provider: the site, email, and JQL as JSON, the token sealed with AES-256-GCM under `OPEN_PLANNER_SECRET_KEY`, exactly as the TestFlight `.p8` is.
 
 ## Code map
 
 | File | What lives there |
 |---|---|
 | [server/utils/jira.ts](../server/utils/jira.ts) | `JiraApiError`, `basicAuthorization`, the pinned `jiraFetch`, `verifyJiraAccess`, `syncJira` (lock, cutoff, paging, attachments, run status). |
-| [server/utils/jira-policy.ts](../server/utils/jira-policy.ts) | `normalizeSiteUrl`, `isJiraSiteUrl`, `jiraPriorityToBugster`, `titleFromIssue`, `issueUrl`, `tokenLabel`, `describeIssue`. |
+| [server/utils/jira-policy.ts](../server/utils/jira-policy.ts) | `normalizeSiteUrl`, `isJiraSiteUrl`, `jiraPriorityToTicket`, `titleFromIssue`, `issueUrl`, `tokenLabel`, `describeIssue`. |
 | `app/components/JqlHelp.vue` | The help panel under the query field: guide, reference links, common queries with **Use**. |
 | [server/utils/adf.ts](../server/utils/adf.ts) | `adfToMarkdown`. |
 | [server/utils/sync-lock.ts](../server/utils/sync-lock.ts) | `acquireSyncLock`, shared with the TestFlight sync. |
@@ -84,6 +84,6 @@ The query is sent to Jira exactly as written: nothing is appended, no time windo
 
 | Variable | Purpose |
 |---|---|
-| `BUGSTER_SECRET_KEY` | Encrypts the stored API tokens, as it does the TestFlight keys. See [app-store-connect.md](app-store-connect.md#configuration). |
+| `OPEN_PLANNER_SECRET_KEY` | Encrypts the stored API tokens, as it does the TestFlight keys. See [app-store-connect.md](app-store-connect.md#configuration). |
 
 Jira Data Center and Server are not supported: they authenticate with personal access tokens and may live under a path, and the sync speaks Jira Cloud's v3 search.

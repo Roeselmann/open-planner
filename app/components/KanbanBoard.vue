@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ open: [ticket: Ticket]; move: [id: string, laneId: string, index: number]; create: [laneId: string, placement: 'top' | 'bottom']; upload: [ticket: Ticket, files: File[]] }>()
 
 const showScreenshotByLane = reactive<Record<string, boolean>>({})
-const screenshotVisibilityStorageKey = computed(() => `open-bugster-lane-screenshot-visibility:${props.boardId}`)
+const screenshotVisibilityStorageKey = computed(() => `open-planner-lane-screenshot-visibility:${props.boardId}`)
 let screenshotPreferencesLoaded = false
 const cardGap = 10
 const dragThreshold = 6

@@ -9,7 +9,7 @@ Mint a token under **Your profile → Integrations** (see [api.md](api.md) for s
 ```json
 {
   "mcpServers": {
-    "open-bugster": {
+    "open-planner": {
       "url": "https://bugs.example.com/mcp",
       "headers": { "Authorization": "Bearer bgs_…" }
     }

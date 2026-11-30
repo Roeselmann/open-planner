@@ -26,7 +26,7 @@ export const WEBHOOK_DELIVERY = {
 } as const
 
 export interface WebhookEventDoc {
-  /** The value of `event` in the body and of the `X-Bugster-Event` header. */
+  /** The value of `event` in the body and of the `X-Open-Planner-Event` header. */
   event: string
   /**
    * The operation that produces it — the same name the audit log and the API use — or null

@@ -59,7 +59,7 @@ async function sharedBrowser(): Promise<Browser | null> {
   } catch (error) {
     browser = null
     unavailableUntil = Date.now() + RETRY_MS
-    console.warn('[open-bugster] link previews fall back to page images: the browser could not be started.', (error as Error).message.split('\n')[0])
+    console.warn('[open-planner] link previews fall back to page images: the browser could not be started.', (error as Error).message.split('\n')[0])
     return null
   }
 }

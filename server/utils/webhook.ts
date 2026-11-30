@@ -238,6 +238,21 @@ export function listDeliveries(webhookId: string, limit = 50): DeliveryRecord[] 
  * against a receiver that checks it — which is why the header carries it rather than leaving
  * the receiver to trust a `Date`.
  */
+/**
+ * The X-Open-Planner-* headers, plus the same values under X-Bugster-*, the names from before
+ * the rename. Receivers set up back then keep checking the old signature header, so both go out.
+ */
+export function deliveryHeaders(event: string, delivery: string, signature: string): Record<string, string> {
+  return {
+    'X-Open-Planner-Event': event,
+    'X-Open-Planner-Delivery': delivery,
+    'X-Open-Planner-Signature': signature,
+    'X-Bugster-Event': event,
+    'X-Bugster-Delivery': delivery,
+    'X-Bugster-Signature': signature
+  }
+}
+
 export function signPayload(secret: string, body: string, timestamp = Math.floor(Date.now() / 1000)): string {
   const digest = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')
   return `t=${timestamp},v1=${digest}`
@@ -315,10 +330,8 @@ async function deliver(webhookId: string, event: WebhookEvent, body: string, att
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'Open-Bugster-Webhook/1',
-        'X-Bugster-Event': event,
-        'X-Bugster-Delivery': randomUUID(),
-        'X-Bugster-Signature': signPayload(hook.secret, body)
+        'User-Agent': 'Open-Planner-Webhook/1',
+        ...deliveryHeaders(event, randomUUID(), signPayload(hook.secret, body))
       },
       body,
       signal: AbortSignal.timeout(WEBHOOK_DELIVERY.requestTimeoutSeconds * 1000)
@@ -355,7 +368,7 @@ async function deliver(webhookId: string, event: WebhookEvent, body: string, att
     webhookId
   )
   if (exhausted) {
-    console.warn(`[open-bugster] webhook ${webhookId} disabled after ${failures} failed events.`)
+    console.warn(`[open-planner] webhook ${webhookId} disabled after ${failures} failed events.`)
   }
 }
 

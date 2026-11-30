@@ -14,17 +14,17 @@ export default defineNitroPlugin(() => {
   // Idempotency keys are only useful for as long as a client might still retry, so they go
   // regardless of what the audit log's retention is set to.
   const replayed = pruneIdempotent(24)
-  if (replayed) console.info(`[open-bugster] pruned ${replayed} expired idempotency keys.`)
+  if (replayed) console.info(`[open-planner] pruned ${replayed} expired idempotency keys.`)
 
   // Upload addresses live ten minutes; what is left of them is litter.
   pruneUploadSlots(24)
 
   // Delivery attempts are a diagnostic, not a record; a week is long enough to debug with.
   const attempts = pruneDeliveries(7)
-  if (attempts) console.info(`[open-bugster] pruned ${attempts} old webhook delivery attempts.`)
+  if (attempts) console.info(`[open-planner] pruned ${attempts} old webhook delivery attempts.`)
 
   const days = auditRetentionDays()
   if (days <= 0) return
   const removed = pruneAudit(days)
-  if (removed) console.info(`[open-bugster] pruned ${removed} audit entries older than ${days} days.`)
+  if (removed) console.info(`[open-planner] pruned ${removed} audit entries older than ${days} days.`)
 })

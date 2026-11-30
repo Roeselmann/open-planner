@@ -1,6 +1,8 @@
 import type { BoardSummary } from '~~/shared/types/domain'
 
-const BOARD_COOKIE = 'open-bugster-board'
+const BOARD_COOKIE = 'open-planner-board'
+/** The name from before the rename to Open Planner, read once so nobody loses their place. */
+const LEGACY_BOARD_COOKIE = 'open-bugster-board'
 const BOARD_STATE = 'boards'
 const BOARD_STATE_OWNER = 'boards-loaded-for'
 
@@ -62,7 +64,7 @@ export function useLastBoardId() {
   return useCookie<string | null>(BOARD_COOKIE, {
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 365,
-    default: () => null,
+    default: () => useCookie<string | null>(LEGACY_BOARD_COOKIE).value ?? null,
   })
 }
 

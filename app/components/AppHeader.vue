@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const appName = useAppName()
 import { Archive, Bug, Check, Layers, LogOut, Menu, Palette, Settings2, User, Users } from '@lucide/vue'
 import {
   DialogContent,
@@ -66,11 +67,11 @@ function openWorkspace(item: WorkspaceSummary) {
            switcher inside renders nothing) and passes it down, so the switcher can lay a
            description into the room the workspace name leaves over. -->
       <div class="flex min-w-0 flex-1 items-center gap-1">
-        <NuxtLink :to="home" class="focus-ring flex shrink-0 items-center gap-3 rounded-xl" aria-label="Open-Bugster board">
+        <NuxtLink :to="home" class="focus-ring flex shrink-0 items-center gap-3 rounded-xl" :aria-label="`${appName} home`">
           <span class="grid size-10 place-items-center rounded-xl bg-[var(--primary)] text-[var(--primary-ink)] shadow-sm">
             <Bug :size="20" :stroke-width="2.2" />
           </span>
-          <span class="text-[15px] font-bold tracking-[-0.02em]">Open-Bugster</span>
+          <span class="text-[15px] font-bold tracking-[-0.02em]">{{ appName }}</span>
         </NuxtLink>
         <WorkspaceSwitcher />
       </div>
@@ -155,12 +156,12 @@ function openWorkspace(item: WorkspaceSummary) {
 
     <!-- Phone: logo, the page's title, its quick actions (search, filter) and the burger. -->
     <div class="flex min-h-14 items-center gap-2 px-3 md:hidden">
-      <NuxtLink :to="home" class="focus-ring grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--primary-ink)] shadow-sm" aria-label="Open-Bugster board">
+      <NuxtLink :to="home" class="focus-ring grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--primary-ink)] shadow-sm" :aria-label="`${appName} home`">
         <Bug :size="18" :stroke-width="2.2" />
       </NuxtLink>
       <div class="min-w-0 flex-1">
         <slot name="title">
-          <span class="block truncate text-[15px] font-bold tracking-[-0.02em]">{{ workspace?.name || 'Open-Bugster' }}</span>
+          <span class="block truncate text-[15px] font-bold tracking-[-0.02em]">{{ workspace?.name || appName }}</span>
         </slot>
       </div>
       <slot name="actions" />

@@ -1,6 +1,6 @@
-# Open-Bugster documentation
+# Open Planner documentation
 
-Open-Bugster is a self-hosted planning and production board: Kanban boards for the daily work, tickets that nest into plans across boards with schedules, dependencies, a timeline and live windows, and every bit of it open to software and AI agents through REST, MCP, and webhooks. The [README](../README.md) has the overview; this folder has the detail.
+Open Planner is a self-hosted planning and production board: Kanban boards for the daily work, tickets that nest into plans across boards with schedules, dependencies, a timeline and live windows, and every bit of it open to software and AI agents through REST, MCP, and webhooks. The [README](../README.md) has the overview; this folder has the detail.
 
 One document per feature, each written for two readers at once: a person who wants to know what the feature does and how to use it, and an agent that needs to find and understand the code behind it quickly. Every document follows the same order, so you can jump straight to the part you need:
 

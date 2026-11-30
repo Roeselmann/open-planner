@@ -15,7 +15,7 @@ export function docsPage(): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open-Bugster API</title>
+<title>Open Planner API</title>
 <style>
 :root {
   --ground: #f6f7f8; --surface: #fff; --ink: #14181c; --ink-2: #59646d; --ink-3: #8a949c;
@@ -83,7 +83,7 @@ a { color: var(--accent) }
 </head>
 <body>
 <div class="wrap">
-  <h1>Open-Bugster API</h1>
+  <h1>Open Planner API</h1>
   <p class="lede" id="lede">Loading…</p>
   <div class="note">
     Machine-readable spec: <a href="./openapi.json"><code>/api/v1/openapi.json</code></a> —

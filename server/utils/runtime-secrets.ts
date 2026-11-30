@@ -14,15 +14,23 @@ import { dirname, join } from 'node:path'
  * operator who keeps secrets in `.env` or a secret manager leaves no second copy behind.
  *
  * One exception, for installations that predate the file: when NUXT_SESSION_PASSWORD is
- * set but BUGSTER_SECRET_KEY is not, no key is generated. The secret box then derives it
+ * set but OPEN_PLANNER_SECRET_KEY is not, no key is generated. The secret box then derives it
  * from the session password exactly as before, so stored keys remain readable.
  */
+
+/**
+ * The key from the environment. BUGSTER_SECRET_KEY is the name from before the rename to
+ * Open Planner; it is still read, so an existing `.env` keeps opening its stored keys.
+ */
+export function secretKeyFromEnvironment(): string {
+  return process.env.OPEN_PLANNER_SECRET_KEY?.trim() || process.env.BUGSTER_SECRET_KEY?.trim() || ''
+}
 
 export interface RuntimeSecrets {
   sessionPassword: string
   /** Null when the legacy derivation from NUXT_SESSION_PASSWORD must stay in effect. */
   secretKey: string | null
-  generated: Array<'NUXT_SESSION_PASSWORD' | 'BUGSTER_SECRET_KEY'>
+  generated: Array<'NUXT_SESSION_PASSWORD' | 'OPEN_PLANNER_SECRET_KEY'>
   filePath: string
 }
 
@@ -71,7 +79,7 @@ function writeSecretsFile(path: string, file: SecretsFile) {
 
 export function ensureRuntimeSecrets(): RuntimeSecrets {
   const envSessionPassword = process.env.NUXT_SESSION_PASSWORD?.trim() || ''
-  const envSecretKey = process.env.BUGSTER_SECRET_KEY?.trim() || ''
+  const envSecretKey = secretKeyFromEnvironment()
   const filePath = secretsFilePath()
   const file = readSecretsFile(filePath)
   const generated: RuntimeSecrets['generated'] = []
@@ -87,7 +95,7 @@ export function ensureRuntimeSecrets(): RuntimeSecrets {
   if (!secretKey && !envSessionPassword) {
     secretKey = randomBytes(32).toString('base64')
     file.secretKey = secretKey
-    generated.push('BUGSTER_SECRET_KEY')
+    generated.push('OPEN_PLANNER_SECRET_KEY')
   }
 
   if (generated.length > 0) writeSecretsFile(filePath, file)

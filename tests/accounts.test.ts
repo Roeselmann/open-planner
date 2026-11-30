@@ -17,7 +17,7 @@ describe('accounts and membership', () => {
   beforeAll(async () => {
     const directory = await mkdtemp(join(tmpdir(), 'open-bugster-accounts-'))
     process.env.DATABASE_PATH = join(directory, 'open-bugster.sqlite')
-    process.env.BUGSTER_SECRET_KEY = randomBytes(32).toString('base64')
+    process.env.OPEN_PLANNER_SECRET_KEY = randomBytes(32).toString('base64')
     // The bootstrap identity an upgrading installation already has in its .env.
     process.env.APP_PASSWORD_HASH = 'scrypt$abc$def'
     process.env.APP_ADMIN_EMAIL = 'Owner@Example.com'

@@ -427,7 +427,7 @@ export function registerTools(server: McpServer, actor: Actor, options: ToolOpti
       + 'the workspace, whose `completed` follows its lane — it is done once it sits in a lane with '
       + 'isDone. A to-do with a `decision` is a question to settle: `text` is the question, `decision.options` '
       + 'the answers, `completed` whether it is decided, and then `decision.answer` what was decided, by whom and when. '
-      + 'Decisions are made by people in Bugster; you can ask one and read it, not answer it. '
+      + 'Decisions are made by people in Open Planner; you can ask one and read it, not answer it. '
       + '`parents` lists the tickets that hold this one as a subticket; `progress` sums up the list. '
       + 'A recurring ticket carries `repeats`, `nextRound`, its `recurrence` rule and its last `rounds`, each done, missed or skipped with the to-dos it left open. '
       + 'With timeline: true it adds `timeline`, the plan below the ticket: every subticket down through '
